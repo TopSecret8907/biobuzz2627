@@ -22,7 +22,7 @@ public class BioBuzzAutoNear extends BioBuzzAuto {
     }
 
     @Override
-    protected Path buildParkingPath() {
-        return Paths.line(LAUNCH, PARK).constant(LAUNCH.heading());
+    protected Path buildParkingPath(Pose from) {
+        return Paths.line(from, PARK).constant(LAUNCH.heading());
     }
 }

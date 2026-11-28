@@ -21,7 +21,7 @@ public class BioBuzzAutoFar extends BioBuzzAuto {
     }
 
     @Override
-    protected Path buildParkingPath() {
-        return Paths.line(LAUNCH, PARK).reverseTangent();
+    protected Path buildParkingPath(Pose from) {
+        return Paths.line(from, PARK).reverseTangent();
     }
 }

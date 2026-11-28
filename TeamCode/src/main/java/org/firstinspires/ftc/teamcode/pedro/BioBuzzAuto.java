@@ -60,7 +60,7 @@ public abstract class BioBuzzAuto extends OpMode {
 
     protected abstract Path buildApproachPath();
 
-    protected abstract Path buildParkingPath();
+    protected abstract Path buildParkingPath(Pose from);
 
     @Override
     public void init() {
@@ -68,7 +68,7 @@ public abstract class BioBuzzAuto extends OpMode {
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
         tel.log().setCapacity(10);
         approachPath = buildApproachPath();
-        parkingPath = buildParkingPath();
+        parkingPath = buildParkingPath(launchPose);
         fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, parkingPath);
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
@@ -117,7 +117,7 @@ public abstract class BioBuzzAuto extends OpMode {
                     mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
                     enter(State.SPINUP, "Approach complete");
                 } else if (stateTimer.seconds() >= APPROACH_TIMEOUT_SECONDS) {
-                    finish(State.PATH_TIMED_OUT, "Approach path timed out");
+                    parkAfterApproachTimeout();
                 }
                 break;
 
@@ -164,6 +164,19 @@ public abstract class BioBuzzAuto extends OpMode {
                 reason, pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         state = nextState;
         stateTimer.reset();
+    }
+
+    private void parkAfterApproachTimeout() {
+        Pose currentPose = follower.pose();
+        if (currentPose.distance(parkPose) == 0) {
+            finish(State.COMPLETE, "Approach timed out, already at park");
+            return;
+        }
+
+        stopDrive();
+        parkingPath = buildParkingPath(currentPose);
+        fieldView.setRoute(approachPath, parkingPath);
+        startParking("Approach timed out, launch skipped");
     }
 
     private void startParking(String reason) {

@@ -20,7 +20,11 @@ final class BioBuzzAutoFieldView {
 
     BioBuzzAutoFieldView(FtcDashboard dashboard, Path approachPath, Path parkingPath) {
         this.dashboard = dashboard;
+        setRoute(approachPath, parkingPath);
+    }
 
+    void setRoute(Path approachPath, Path parkingPath) {
+        routeOverlay.clear();
         // Dashboard rotates its centered drawing frame 90 degrees relative to the field image.
         // In that frame, (-72, 72) is the image's lower-left corner. Match Pedro's axes there.
         routeOverlay.setTranslation(-FIELD_SIZE / 2, FIELD_SIZE / 2)

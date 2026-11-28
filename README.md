@@ -78,7 +78,7 @@ To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](
 [BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the same sequence for both routes.
 
 1. **Init** sets the follower pose to the chosen start and initializes the mechanisms.
-2. **Approach** follows the launch path. It stops the drive on arrival and ends Auto if the path times out at 4 seconds.
+2. **Approach** follows the launch path. If it times out at 4 seconds, Auto skips the shot and attempts to park from the estimated robot pose. Dashboard updates the amber path to show that route.
 3. **Spin-up** waits for the flywheel to come within 75 ticks/s of 1,150. If it takes 5 seconds without reaching tolerance, Auto skips feeding and starts parking.
 4. **Feed** opens the gate and runs the transfer for 4 seconds. This stage is timed for preloads.
 5. **Park** stops the launcher and follows the parking path. It ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
