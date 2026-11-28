@@ -11,7 +11,6 @@ public class BioBuzzAutoNear extends BioBuzzAuto {
     private static final Pose START = new Pose(133, 61, Math.toRadians(90));
     private static final Pose LAUNCH = new Pose(120, 61, Math.toRadians(90));
     private static final Pose PARK = new Pose(120, 10, Math.toRadians(90));
-    private static final Pose PARK_WAYPOINT = new Pose(120, 50, Math.toRadians(90));
 
     public BioBuzzAutoNear() {
         super(StartPosition.NEAR, START, LAUNCH, PARK);
@@ -24,8 +23,6 @@ public class BioBuzzAutoNear extends BioBuzzAuto {
 
     @Override
     protected Path buildParkingPath() {
-        return Paths.path(
-                Paths.line(LAUNCH, PARK_WAYPOINT).constant(LAUNCH.heading()),
-                Paths.line(PARK_WAYPOINT, PARK).constant(LAUNCH.heading()));
+        return Paths.line(LAUNCH, PARK).constant(LAUNCH.heading());
     }
 }
