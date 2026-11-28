@@ -33,7 +33,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
             boolean flywheelAtTargetStage = false;
             while (opModeIsActive()) {
                 drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
-                        gamepad1.right_trigger_pressed);
+                        gamepad1.right_bumper);
                 updateMechanismControls(mechanisms);
 
                 if (!flywheelAtTargetStage) {
@@ -54,11 +54,11 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     private void updateMechanismControls(BioBuzzMechanisms mechanisms) {
         // Preserve the write order when controls share a motor in the same loop.
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad1.rightTriggerWasPressed()) {
             mechanisms.setIntake(DcMotor.Direction.REVERSE, 1);
             mechanisms.setTransfer(DcMotor.Direction.FORWARD, 1);
         }
-        if (gamepad1.rightBumperWasReleased()) {
+        if (gamepad1.rightTriggerWasReleased()) {
             mechanisms.stopIntake();
             mechanisms.stopTransfer();
         }
@@ -68,10 +68,13 @@ public class BioBuzzTeleOp extends LinearOpMode {
         if (gamepad1.dpadUpWasReleased()) {
             mechanisms.stopIntake();
         }
-        if (gamepad1.leftBumperWasPressed()) {
+        if (gamepad1.dpadDownWasPressed()) {
+            mechanisms.stopFlywheel();
+        }
+        if (gamepad1.leftTriggerWasPressed()) {
             mechanisms.startFeedingLauncher();
         }
-        if (gamepad1.leftBumperWasReleased()) {
+        if (gamepad1.leftTriggerWasReleased()) {
             mechanisms.stopFeedingLauncher();
         }
         if (gamepad1.squareWasPressed()) {
