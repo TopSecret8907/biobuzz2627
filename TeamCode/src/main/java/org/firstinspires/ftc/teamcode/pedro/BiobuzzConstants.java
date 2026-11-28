@@ -28,23 +28,29 @@ public class BiobuzzConstants {
     public static PinpointConfig pinpointConfig = new PinpointConfig(c -> {
         c.name.set("odometry");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
-//        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-//        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
 //        c.xPodOffset.set(143.95);
 //        c.yPodOffset.set(-90.1);
 //        c.offsetUnits.set(DistanceUnit.MM);
 
-        c.xPodOffset.set(-5.188086802565207);
-        c.yPodOffset.set(-3.9179028488519623);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+
+        c.xPodOffset.set(-1.9233093862458477);
+        c.yPodOffset.set(6.664016603484868);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
+
+
+//        c.xPodOffset.set(-5.188086802565207);
+//        c.yPodOffset.set(-3.9179028488519623);
+//        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+//        c.globalDistanceUnit.set(DistanceUnit.INCH);
+//        c.offsetUnits.set(DistanceUnit.INCH);
     });
 
     public static final ForesightConfig foresightConfig = new ForesightConfig(c -> {});
-
+// http://192.168.43.1:10158/
     public static Mecanum createDrivetrain(HardwareMap hardwareMap) {
         return new Mecanum(hardwareMap, mecanumConfig);
     }

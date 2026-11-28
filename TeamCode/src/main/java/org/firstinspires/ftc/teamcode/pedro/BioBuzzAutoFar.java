@@ -5,8 +5,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-@Autonomous(name = "BioBuzz Blue Far", group = "BioBuzz")
-public final class BioBuzzAutoFar extends BioBuzzAuto {
+@Autonomous(name = "BioBuzz Far", group = "BioBuzz")
+public class BioBuzzAutoFar extends BioBuzzAuto {
     private static final Pose START = new Pose(88, 136, Math.toRadians(270));
     private static final Pose LAUNCH = new Pose(87.6641, 122.276, Math.toRadians(360));
     private static final Pose PARK = new Pose(139.0328, 45.9779, Math.toRadians(123.9509));
