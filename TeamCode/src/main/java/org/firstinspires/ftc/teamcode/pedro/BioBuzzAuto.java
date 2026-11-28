@@ -84,7 +84,6 @@ public abstract class BioBuzzAuto extends OpMode {
     @Override
     public void init_loop() {
         follower.update();
-        follower.setPose(startPose);
         reportTelemetry();
     }
 
