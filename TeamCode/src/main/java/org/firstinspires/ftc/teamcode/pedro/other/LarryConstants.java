@@ -29,17 +29,12 @@ public class LarryConstants {
         c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
-
-//        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-//        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-//        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
-//        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static final PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.xPodOffset.set(143.95);
         c.yPodOffset.set(-90.1);
         c.offsetUnits.set(DistanceUnit.MM);
