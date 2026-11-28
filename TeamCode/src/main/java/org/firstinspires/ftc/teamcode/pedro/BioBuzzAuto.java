@@ -42,7 +42,9 @@ public abstract class BioBuzzAuto extends OpMode {
     private boolean spinupTimedOut;
     private Follower follower;
     private BioBuzzMechanisms mechanisms;
+    private Path approachPath;
     private Path parkingPath;
+    private BioBuzzAutoFieldView fieldView;
 
     MultipleTelemetry tel;
 
@@ -62,8 +64,12 @@ public abstract class BioBuzzAuto extends OpMode {
 
     @Override
     public void init() {
-        tel = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        FtcDashboard dashboard = FtcDashboard.getInstance();
+        tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
         tel.log().setCapacity(10);
+        approachPath = buildApproachPath();
+        parkingPath = buildParkingPath();
+        fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, parkingPath);
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
         mechanisms = new BioBuzzMechanisms(hardwareMap);
@@ -71,6 +77,7 @@ public abstract class BioBuzzAuto extends OpMode {
         mechanisms.configureForAutonomous();
         stopLauncher();
         mechanisms.stopIntake();
+        fieldView.show(startPose);
         reportTelemetry();
     }
 
@@ -83,8 +90,6 @@ public abstract class BioBuzzAuto extends OpMode {
 
     @Override
     public void start() {
-        Path approachPath = buildApproachPath();
-        parkingPath = buildParkingPath();
         autoTimer.reset();
         spinupTimedOut = false;
         follower.setPose(startPose);
@@ -217,6 +222,7 @@ public abstract class BioBuzzAuto extends OpMode {
         }
 
         tel.update();
+        fieldView.update(pose);
     }
 
     @Override
