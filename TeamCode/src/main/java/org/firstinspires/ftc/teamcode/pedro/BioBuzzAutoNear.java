@@ -7,10 +7,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 @Autonomous(name = "BioBuzz Near", group = "BioBuzz")
 public class BioBuzzAutoNear extends BioBuzzAuto {
-    private static final Pose START = new Pose(60, 66, Math.toRadians(90));
-    private static final Pose LAUNCH = new Pose(60, 60, Math.toRadians(90));
-    private static final Pose PARK = new Pose(10, 60, Math.toRadians(90));
-    private static final Pose PARK_WAYPOINT = new Pose(40, 60, Math.toRadians(90));
+    private static final Pose START = new Pose(61, 133, Math.toRadians(90));
+    private static final Pose LAUNCH = new Pose(61, 120, Math.toRadians(90));
+    private static final Pose PARK = new Pose(10, 120, Math.toRadians(90));
+    private static final Pose PARK_WAYPOINT = new Pose(10, 120, Math.toRadians(90));
 
     public BioBuzzAutoNear() {
         super(Alliance.BLUE, StartPosition.NEAR, START, LAUNCH, PARK);
