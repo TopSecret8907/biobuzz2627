@@ -18,7 +18,6 @@ public abstract class BioBuzzAuto extends OpMode {
 
     // Timed feed for four preloads. Tune on the robot with a full load.
     private static final double FEED_SECONDS = 4.0;
-    protected enum Alliance { RED, BLUE }
     protected enum StartPosition { FAR, NEAR }
 
     private enum State {
@@ -35,7 +34,6 @@ public abstract class BioBuzzAuto extends OpMode {
 
     private final ElapsedTime autoTimer = new ElapsedTime();
     private final ElapsedTime stateTimer = new ElapsedTime();
-    private final Alliance alliance;
     private final StartPosition route;
     private final Pose startPose;
     private final Pose launchPose;
@@ -50,9 +48,8 @@ public abstract class BioBuzzAuto extends OpMode {
 
 
 
-    protected BioBuzzAuto(Alliance alliance, StartPosition route, Pose startPose,
+    protected BioBuzzAuto(StartPosition route, Pose startPose,
                          Pose launchPose, Pose parkPose) {
-        this.alliance = alliance;
         this.route = route;
         this.startPose = startPose;
         this.launchPose = launchPose;
@@ -188,7 +185,6 @@ public abstract class BioBuzzAuto extends OpMode {
     }
 
     private void reportTelemetry() {
-        tel.addData("Alliance", alliance);
         tel.addData("Start relative to parking", route);
         tel.addData("State", state);
         tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());

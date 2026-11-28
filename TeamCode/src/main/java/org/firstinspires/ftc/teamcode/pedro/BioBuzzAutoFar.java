@@ -12,7 +12,7 @@ public class BioBuzzAutoFar extends BioBuzzAuto {
     private static final Pose PARK = new Pose(139.0328, 45.9779, Math.toRadians(123.9509));
 
     public BioBuzzAutoFar() {
-        super(Alliance.BLUE, StartPosition.FAR, START, LAUNCH, PARK);
+        super(StartPosition.FAR, START, LAUNCH, PARK);
     }
 
     @Override

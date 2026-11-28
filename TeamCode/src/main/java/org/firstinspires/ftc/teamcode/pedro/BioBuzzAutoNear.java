@@ -14,7 +14,7 @@ public class BioBuzzAutoNear extends BioBuzzAuto {
     private static final Pose PARK_WAYPOINT = new Pose(120, 50, Math.toRadians(90));
 
     public BioBuzzAutoNear() {
-        super(Alliance.BLUE, StartPosition.NEAR, START, LAUNCH, PARK);
+        super(StartPosition.NEAR, START, LAUNCH, PARK);
     }
 
     @Override
