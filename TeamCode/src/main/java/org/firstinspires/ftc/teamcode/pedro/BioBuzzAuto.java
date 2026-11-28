@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -44,6 +46,10 @@ public abstract class BioBuzzAuto extends OpMode {
     private BioBuzzMechanisms mechanisms;
     private Path parkingPath;
 
+    MultipleTelemetry tel;
+
+
+
     protected BioBuzzAuto(Alliance alliance, StartPosition route, Pose startPose,
                          Pose launchPose, Pose parkPose) {
         this.alliance = alliance;
@@ -59,7 +65,8 @@ public abstract class BioBuzzAuto extends OpMode {
 
     @Override
     public void init() {
-        telemetry.log().setCapacity(10);
+        tel = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        tel.log().setCapacity(10);
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
         mechanisms = new BioBuzzMechanisms(hardwareMap);
@@ -151,7 +158,7 @@ public abstract class BioBuzzAuto extends OpMode {
 
     private void enter(State nextState, String reason) {
         Pose pose = follower.pose();
-        telemetry.log().add("%.1fs %s -> %s (%.1fs): %s @ %.1f, %.1f, %.0f deg",
+        tel.log().add("%.1fs %s -> %s (%.1fs): %s @ %.1f, %.1f, %.0f deg",
                 autoTimer.seconds(), state, nextState, state == State.READY ? 0 : stateTimer.seconds(),
                 reason, pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         state = nextState;
@@ -181,38 +188,39 @@ public abstract class BioBuzzAuto extends OpMode {
     }
 
     private void reportTelemetry() {
-        telemetry.addData("Alliance", alliance);
-        telemetry.addData("Start relative to parking", route);
-        telemetry.addData("State", state);
-        telemetry.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
+        tel.addData("Alliance", alliance);
+        tel.addData("Start relative to parking", route);
+        tel.addData("State", state);
+        tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
         if (state.durationLimit > 0) {
-            telemetry.addData("Stage time (s)", "%.1f / %.1f", stateTimer.seconds(), state.durationLimit);
+            tel.addData("Stage time (s)", "%.1f / %.1f", stateTimer.seconds(), state.durationLimit);
         }
         if (follower.following()) {
-            telemetry.addData("Path progress", "%.0f%%, segment %d",
+            tel.addData("Path progress", "%.0f%%, segment %d",
                     follower.completion() * 100, follower.pathIndex() + 1);
         }
-        telemetry.addData("Launch target (in, deg)", "%.1f, %.1f, %.0f",
+        tel.addData("Launch target (in, deg)", "%.1f, %.1f, %.0f",
                 launchPose.x(), launchPose.y(), Math.toDegrees(launchPose.heading()));
-        telemetry.addData("Park target (in)", "%.1f, %.1f", parkPose.x(), parkPose.y());
+        tel.addData("Park target (in)", "%.1f, %.1f", parkPose.x(), parkPose.y());
         double elapsed = state == State.READY ? 0 : autoTimer.seconds();
-        telemetry.addData("AUTO seconds remaining", "%.1f", Math.max(0, 30.0 - elapsed));
+        tel.addData("AUTO seconds remaining", "%.1f", Math.max(0, 30.0 - elapsed));
         if (spinupTimedOut) {
-            telemetry.addLine("Flywheel speed timed out. Launch skipped.");
+            tel.addLine("Flywheel speed timed out. Launch skipped.");
         }
         Pose pose = follower.pose();
-        telemetry.addData("X (in)", pose.x());
-        telemetry.addData("Y (in)", pose.y());
-        telemetry.addData("Heading (deg)", Math.toDegrees(pose.heading()));
+        tel.addData("X (in)", pose.x());
+        tel.addData("Y (in)", pose.y());
+        tel.addData("Heading (deg)", Math.toDegrees(pose.heading()));
         double flywheelVelocity = mechanisms.getFlywheelVelocity();
-        telemetry.addData("Flywheel (ticks/s)", "%.0f", flywheelVelocity);
+        tel.addData("Flywheel (ticks/s)", "%.0f", flywheelVelocity);
         if (state == State.SPINUP || state == State.FEEDING) {
-            telemetry.addData("Flywheel target", "%d +/- %.0f",
+            tel.addData("Flywheel target", "%d +/- %.0f",
                     BioBuzzMechanisms.LAUNCH_VELOCITY, FLYWHEEL_TOLERANCE);
-            telemetry.addData("Flywheel speed error (ticks/s)", "%.0f",
+            tel.addData("Flywheel speed error (ticks/s)", "%.0f",
                     Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY - flywheelVelocity));
         }
-        telemetry.update();
+
+        tel.update();
     }
 
     @Override
