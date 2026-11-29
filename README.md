@@ -69,9 +69,11 @@ Poses below are `(x, y, heading)` in field inches and degrees. The visualizer or
 | OpMode | Start | Launch | Park |
 | --- | --- | --- | --- |
 | [BioBuzz Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java) | (59, 136, 90°) | (59, 118, 90°) | (10, 118, 0°) |
-| [BioBuzz Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java) | (88, 136, 270°) | (87.6641, 122.276, 360°) | (139.0328, 45.9779, 123.9509°) |
+| [BioBuzz Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java) | (56, 8, 270°) | (56, 26, 270°) | (10, 100, ≈277°) |
 
-Near is a drive-only test. It drives 18 inches inward from the top wall, turns the launcher end to the right, and drives straight to the red Loading Zone on the left of Field View. Edit `INWARD_DISTANCE_INCHES` and `RIGHT_DISTANCE_INCHES` in `BioBuzzAutoNear.java` to adjust the route. After the approach completes, the robot turns toward Park from its estimated pose and drives the amber line from there. Each step has a timeout. Far turns on the way to Launch, then parks along a straight line facing opposite the direction of travel.
+Near is a drive-only test. It drives 18 inches inward from the top wall, turns the launcher end to the right, and drives straight to the red Loading Zone on the left of Field View. Edit `INWARD_DISTANCE_INCHES` and `RIGHT_DISTANCE_INCHES` in `BioBuzzAutoNear.java` to adjust the route.
+
+Far starts at the bottom wall with the launcher facing inward and drives straight 18 inches to Launch. After launch, it turns toward the red Loading Zone and follows one curve left of the Hive stand. Edit the approach distance, parking control point, or Park pose in `BioBuzzAutoFar.java` to adjust the route. Both routes turn in place from the estimated pose before following the amber parking path.
 
 To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](http://192.168.43.1:8080/dash), and select the **Field** view. Select the Auto on the Driver Station and press **INIT**. The BIOBUZZ map shows the teal approach and amber parking path. The white circle and heading line show the estimated robot pose during Auto. The field image comes from the [Pedro Pathing Visualizer](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp).
 
@@ -81,7 +83,8 @@ To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](
 2. **Approach** follows the launch path. If it times out at 4 seconds, Auto skips the shot and attempts to park from the estimated robot pose. Dashboard updates the amber path to show that route.
 3. **Spin-up** waits for the flywheel to come within 75 ticks/s of 1,150. If it takes 5 seconds without reaching tolerance, Auto skips feeding and starts parking.
 4. **Feed** opens the gate and runs the transfer for 4 seconds. This stage is timed for preloads.
-5. **Park** stops the launcher and follows the parking path. It ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
+5. **Turn** stops the launcher and turns toward the start of the parking path. It has a 4-second timeout.
+6. **Park** follows the parking path. It ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
 
 Driver Station telemetry shows the selected start, stage, target coordinates, live pose, remaining time, and flywheel speed. Use it to check the initialized pose and identify which stage timed out.
 

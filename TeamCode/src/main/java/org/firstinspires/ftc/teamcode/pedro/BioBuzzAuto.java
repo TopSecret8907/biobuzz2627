@@ -153,20 +153,21 @@ public abstract class BioBuzzAuto extends OpMode {
                     enter(State.FEEDING, "Flywheel within tolerance");
                 } else if (stateTimer.seconds() >= SPINUP_TIMEOUT_SECONDS) {
                     spinupTimedOut = true;
-                    startParking("Flywheel timed out, feeding skipped");
+                    parkFromCurrentPose("Flywheel timed out, feeding skipped");
                 }
                 break;
 
             case FEEDING:
                 if (stateTimer.seconds() >= FEED_SECONDS) {
-                    startParking("Feed timer complete");
+                    parkFromCurrentPose("Feed timer complete");
                 }
                 break;
 
             case TURNING_TO_PARK:
                 double headingError = Angle.normalizeSigned(parkingPath.heading(0.0) - follower.pose().heading());
                 if (Math.abs(headingError) <= TURN_TOLERANCE_RADIANS) {
-                    startParking("Turn complete, driving to Park");
+                    follower.follow(parkingPath);
+                    enter(State.PARKING, "Turn complete, driving to Park");
                 } else if (stateTimer.seconds() >= TURN_TIMEOUT_SECONDS) {
                     finish(State.PATH_TIMED_OUT, "Turn toward Park timed out");
                 }
@@ -208,20 +209,11 @@ public abstract class BioBuzzAuto extends OpMode {
         }
 
         stopDrive();
+        stopLauncher();
         parkingPath = buildParkingPath(currentPose);
         fieldView.setRoute(approachPath, parkingPath);
-        if (driveOnly()) {
-            follower.hold(currentPose.withHeading(parkingPath.heading(0.0)));
-            enter(State.TURNING_TO_PARK, reason);
-        } else {
-            startParking(reason);
-        }
-    }
-
-    private void startParking(String reason) {
-        stopLauncher();
-        follower.follow(parkingPath);
-        enter(State.PARKING, reason);
+        follower.hold(currentPose.withHeading(parkingPath.heading(0.0)));
+        enter(State.TURNING_TO_PARK, reason);
     }
 
     private void finish(State result, String reason) {
@@ -243,6 +235,7 @@ public abstract class BioBuzzAuto extends OpMode {
     private void reportTelemetry() {
         tel.addData("Start relative to parking", route);
         tel.addData("State", state);
+        tel.addData(driveOnly() ? "Drive test status" : "Auto status", stateReason);
         tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
         if (state.durationLimit > 0) {
             tel.addData("Stage time (s)", "%.1f / %.1f", stateTimer.seconds(), state.durationLimit);
@@ -272,7 +265,6 @@ public abstract class BioBuzzAuto extends OpMode {
                 tel.addData("Pinpoint X pod delta (ticks)", driveTestPinpoint.getEncoderX() - initialXPodTicks);
                 tel.addData("Pinpoint Y pod delta (ticks)", driveTestPinpoint.getEncoderY() - initialYPodTicks);
             }
-            tel.addData("Drive test status", stateReason);
             tel.addData("From Start X (in)", "%.2f", pose.x() - startPose.x());
             tel.addData("From Start Y (in)", "%.2f", pose.y() - startPose.y());
             tel.addData("Distance to Launch (in)", "%.2f", pose.distance(launchPose));
