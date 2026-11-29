@@ -35,7 +35,7 @@ Use these exact names in the active Robot Controller hardware configuration. Mat
 | `odometry` | goBILDA Pinpoint with 4-bar pods | Auto | Provides field position and heading to Pedro. |
 | `dc` | Digital channel | TeleOp | Configured as an input. Telemetry shows the raw boolean. |
 
-[BiobuzzConstants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BiobuzzConstants.java) holds the shared drive configuration and Pinpoint setup. The current Pinpoint offsets are approximately **X −5.1881 in** and **Y −3.9179 in**, with the X pod reversed and Y pod forward. Both offsets and reported distances use inches. Auto combines the Pinpoint localizer, the same Pedro mecanum drivetrain used by TeleOp, and the Foresight path-following algorithm.
+[BiobuzzConstants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BiobuzzConstants.java) holds the shared drive configuration and Pinpoint setup. The offsets are **X −90.1 mm** and **Y 143.95 mm**, with the X pod reversed and the Y pod forward. Pinpoint reports field distances in inches. Auto combines the Pinpoint localizer, the same Pedro mecanum drivetrain used by TeleOp, and the Foresight path-following algorithm.
 
 [BioBuzzMechanisms.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzMechanisms.java) owns the launcher and mechanism settings. The flywheel target is **1,150 encoder ticks/s**, its velocity PIDF is **(50, 0, 0, 14.4)**, and the launcher feed runs the transfer forward at **0.18** power with the gate open. Auto sets intake and transfer to brake at zero power.
 
@@ -68,14 +68,14 @@ Poses below are `(x, y, heading)` in field inches and degrees. The visualizer or
 
 | OpMode | Start | Launch | Park |
 | --- | --- | --- | --- |
-| [BioBuzz Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java) | (133, 61, 90°) | (120, 61, 90°) | (120, 10, 90°) |
+| [BioBuzz Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java) | (59, 136, 90°) | (59, 120, 90°) | (10, 118, 90°) |
 | [BioBuzz Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java) | (88, 136, 270°) | (87.6641, 122.276, 360°) | (139.0328, 45.9779, 123.9509°) |
 
-Near strafes to Launch, then backs straight to Park while holding 90°. Far turns on the way to Launch, then parks along a straight line facing opposite the direction of travel.
+Near is a drive-only test. It switches to parking from its estimated pose after traveling 10 inches inward along the approach from the top wall. The robot parks to the right of the launcher as it faces the Hive, which is left on Field View. Near holds 90° and limits the target speed to 14 inches per second on approach and 16 inches per second while parking. The approach allows up to 4 inches of deviation after it starts moving inward. The initial approach and the parking leg have a 2-inch deviation limit. Dashboard shows **Peak approach forward command** and **Peak parking strafe command** after the test stops. Far turns on the way to Launch, then parks along a straight line facing opposite the direction of travel.
 
-To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](http://192.168.43.1:8080/dash), and select the **Field** view. Select the Auto on the Driver Station and press **INIT**. The BIOBUZZ map shows the teal approach, amber parking path, and Start, Launch, and Park markers. The white circle and heading line show the estimated robot pose during Auto. The field image comes from the [Pedro Pathing Visualizer](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp).
+To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](http://192.168.43.1:8080/dash), and select the **Field** view. Select the Auto on the Driver Station and press **INIT**. The BIOBUZZ map shows the teal approach and amber parking path. The white circle and heading line show the estimated robot pose during Auto. The field image comes from the [Pedro Pathing Visualizer](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp).
 
-[BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the same sequence for both routes.
+[BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the full sequence for Far.
 
 1. **Init** sets the follower pose to the chosen start and initializes the mechanisms.
 2. **Approach** follows the launch path. If it times out at 4 seconds, Auto skips the shot and attempts to park from the estimated robot pose. Dashboard updates the amber path to show that route.
@@ -84,6 +84,8 @@ To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](
 5. **Park** stops the launcher and follows the parking path. It ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
 
 Driver Station telemetry shows the selected start, stage, target coordinates, live pose, remaining time, and flywheel speed. Use it to check the initialized pose and identify which stage timed out.
+
+During **BioBuzz Near** INIT, use **Pinpoint status** and the raw X and Y pod deltas to check sideways odometry by hand. A straight 12-inch push toward the red Loading Zone should change **From Start X (in)** by about −12 and the Y pod count by roughly 6,000 ticks in magnitude with a standard 4-bar pod.
 
 ## Changing or testing the robot
 
