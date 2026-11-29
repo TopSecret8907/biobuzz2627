@@ -33,4 +33,9 @@ public class BioBuzzAutoFar extends BioBuzzAuto {
         return Paths.curve(from, PARK_CONTROL, PARK).reverseTangent()
                 .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PARK_SPEED_IN_PER_SECOND));
     }
+
+    @Override
+    protected boolean driveOnly() {
+        return true;
+    }
 }
