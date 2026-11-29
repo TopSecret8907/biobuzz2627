@@ -5,19 +5,15 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.utils.Angle;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.util.Collections;
-import java.util.Map;
-
 public abstract class BioBuzzAuto extends OpMode {
-    // Stage budgets total 27 seconds, leaving time before AUTO ends at 30 seconds.
     private static final double APPROACH_TIMEOUT_SECONDS = 4.0;
-    private static final double DRIVE_TEST_DEVIATION_LIMIT_INCHES = 2.0;
-    private static final double DRIVE_TEST_APPROACH_DEVIATION_LIMIT_INCHES = 4.0;
-    private static final double PARK_MIN_APPROACH_TRAVEL_INCHES = 10.0;
+    private static final double TURN_TIMEOUT_SECONDS = 4.0;
+    private static final double TURN_TOLERANCE_RADIANS = Math.toRadians(5.0);
     private static final double PARKING_TIMEOUT_SECONDS = 14.0;
     private static final double AUTO_STOP_SECONDS = 29.5;
     private static final double SPINUP_TIMEOUT_SECONDS = 5.0;
@@ -29,8 +25,8 @@ public abstract class BioBuzzAuto extends OpMode {
 
     private enum State {
         READY(0), APPROACH(APPROACH_TIMEOUT_SECONDS), SPINUP(SPINUP_TIMEOUT_SECONDS),
-        FEEDING(FEED_SECONDS), PARKING(PARKING_TIMEOUT_SECONDS),
-        COMPLETE(0), PATH_ABORTED(0), PATH_TIMED_OUT(0), AUTO_TIMED_OUT(0);
+        FEEDING(FEED_SECONDS), TURNING_TO_PARK(TURN_TIMEOUT_SECONDS),
+        PARKING(PARKING_TIMEOUT_SECONDS), COMPLETE(0), PATH_TIMED_OUT(0), AUTO_TIMED_OUT(0);
 
         final double durationLimit;
 
@@ -47,8 +43,6 @@ public abstract class BioBuzzAuto extends OpMode {
     private final Pose parkPose;
     private State state = State.READY;
     private String stateReason;
-    private double peakApproachForwardCommand;
-    private double peakParkingStrafeCommand;
     private boolean spinupTimedOut;
     private Follower follower;
     private BioBuzzMechanisms mechanisms;
@@ -60,8 +54,6 @@ public abstract class BioBuzzAuto extends OpMode {
     private int initialYPodTicks;
 
     MultipleTelemetry tel;
-
-
 
     protected BioBuzzAuto(StartPosition route, Pose startPose,
                          Pose launchPose, Pose parkPose) {
@@ -83,8 +75,6 @@ public abstract class BioBuzzAuto extends OpMode {
     public void init() {
         state = State.READY;
         stateReason = "Waiting for START";
-        peakApproachForwardCommand = 0.0;
-        peakParkingStrafeCommand = 0.0;
         FtcDashboard dashboard = FtcDashboard.getInstance();
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
         tel.log().setCapacity(10);
@@ -105,13 +95,13 @@ public abstract class BioBuzzAuto extends OpMode {
         stopLauncher();
         mechanisms.stopIntake();
         fieldView.show(startPose);
-        reportTelemetry(false);
+        reportTelemetry();
     }
 
     @Override
     public void init_loop() {
         follower.update();
-        reportTelemetry(false);
+        reportTelemetry();
     }
 
     @Override
@@ -127,27 +117,31 @@ public abstract class BioBuzzAuto extends OpMode {
     public void loop() {
         // Stop outputs before the 30-second AUTO ends, including if a stage runs late.
         if (autoTimer.seconds() >= AUTO_STOP_SECONDS) {
-            if (state != State.COMPLETE && state != State.PATH_ABORTED
-                    && state != State.PATH_TIMED_OUT && state != State.AUTO_TIMED_OUT) {
+            if (state != State.COMPLETE && state != State.PATH_TIMED_OUT && state != State.AUTO_TIMED_OUT) {
                 finish(State.AUTO_TIMED_OUT, "29.5 s Auto cutoff");
             }
-            reportTelemetry(false);
+            reportTelemetry();
             return;
         }
 
-        State updatedStage = state;
         follower.update();
 
         switch (state) {
             case APPROACH:
-                if (driveOnly()) {
-                    updateDriveTestApproach();
-                } else if (!follower.isBusy()) {
-                    stopDrive();
-                    mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
-                    enter(State.SPINUP, "Approach complete");
+                if (!follower.isBusy()) {
+                    if (driveOnly()) {
+                        parkFromCurrentPose("Approach complete, turning toward Park");
+                    } else {
+                        stopDrive();
+                        mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
+                        enter(State.SPINUP, "Approach complete");
+                    }
                 } else if (stateTimer.seconds() >= APPROACH_TIMEOUT_SECONDS) {
-                    parkFromCurrentPose("Approach timed out, launch skipped");
+                    if (driveOnly()) {
+                        finish(State.PATH_TIMED_OUT, "Approach timed out before parking");
+                    } else {
+                        parkFromCurrentPose("Approach timed out, launch skipped");
+                    }
                 }
                 break;
 
@@ -169,10 +163,17 @@ public abstract class BioBuzzAuto extends OpMode {
                 }
                 break;
 
+            case TURNING_TO_PARK:
+                double headingError = Angle.normalizeSigned(parkingPath.heading(0.0) - follower.pose().heading());
+                if (Math.abs(headingError) <= TURN_TOLERANCE_RADIANS) {
+                    startParking("Turn complete, driving to Park");
+                } else if (stateTimer.seconds() >= TURN_TIMEOUT_SECONDS) {
+                    finish(State.PATH_TIMED_OUT, "Turn toward Park timed out");
+                }
+                break;
+
             case PARKING:
-                if (driveOnly() && distanceFromPath(parkingPath, follower.pose()) > DRIVE_TEST_DEVIATION_LIMIT_INCHES) {
-                    finish(State.PATH_ABORTED, "Odometry pose left the parking path");
-                } else if (!follower.isBusy()) {
+                if (!follower.isBusy()) {
                     finish(State.COMPLETE, "Parking path complete");
                 } else if (stateTimer.seconds() >= PARKING_TIMEOUT_SECONDS) {
                     finish(State.PATH_TIMED_OUT, "Parking path timed out");
@@ -181,13 +182,12 @@ public abstract class BioBuzzAuto extends OpMode {
 
             case READY:
             case COMPLETE:
-            case PATH_ABORTED:
             case PATH_TIMED_OUT:
             case AUTO_TIMED_OUT:
                 break;
         }
 
-        reportTelemetry(state == updatedStage);
+        reportTelemetry();
     }
 
     private void enter(State nextState, String reason) {
@@ -200,25 +200,6 @@ public abstract class BioBuzzAuto extends OpMode {
         stateTimer.reset();
     }
 
-    private void updateDriveTestApproach() {
-        Pose pose = follower.pose();
-        double closest = approachPath.curve.closestParameter(pose.toVector2D());
-        double travel = approachPath.curve.length() - approachPath.curve.remainingDistance(closest);
-        double deviation = pose.distance(approachPath.get(closest));
-        double deviationLimit = closest == 0.0 ? DRIVE_TEST_DEVIATION_LIMIT_INCHES
-                : DRIVE_TEST_APPROACH_DEVIATION_LIMIT_INCHES;
-
-        if (deviation > deviationLimit) {
-            finish(State.PATH_ABORTED, "Odometry pose left the approach path");
-        } else if (travel >= PARK_MIN_APPROACH_TRAVEL_INCHES) {
-            parkFromCurrentPose("Cleared top wall, parking");
-        } else if (!follower.isBusy()) {
-            finish(State.PATH_ABORTED, "Approach ended before clearing the top wall");
-        } else if (stateTimer.seconds() >= APPROACH_TIMEOUT_SECONDS) {
-            finish(State.PATH_TIMED_OUT, "Approach timed out before parking");
-        }
-    }
-
     private void parkFromCurrentPose(String reason) {
         Pose currentPose = follower.pose();
         if (currentPose.distance(parkPose) == 0) {
@@ -229,7 +210,12 @@ public abstract class BioBuzzAuto extends OpMode {
         stopDrive();
         parkingPath = buildParkingPath(currentPose);
         fieldView.setRoute(approachPath, parkingPath);
-        startParking(reason);
+        if (driveOnly()) {
+            follower.hold(currentPose.withHeading(parkingPath.heading(0.0)));
+            enter(State.TURNING_TO_PARK, reason);
+        } else {
+            startParking(reason);
+        }
     }
 
     private void startParking(String reason) {
@@ -254,12 +240,7 @@ public abstract class BioBuzzAuto extends OpMode {
         mechanisms.stopFlywheel();
     }
 
-    private double distanceFromPath(Path path, Pose pose) {
-        double closest = path.curve.closestParameter(pose.toVector2D());
-        return pose.distance(path.get(closest));
-    }
-
-    private void reportTelemetry(boolean updatedCurrentStage) {
+    private void reportTelemetry() {
         tel.addData("Start relative to parking", route);
         tel.addData("State", state);
         tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
@@ -269,6 +250,9 @@ public abstract class BioBuzzAuto extends OpMode {
         if (follower.following()) {
             tel.addData("Path progress", "%.0f%%, segment %d",
                     follower.completion() * 100, follower.pathIndex() + 1);
+        }
+        if (state == State.TURNING_TO_PARK) {
+            tel.addData("Turn target (deg)", "%.0f", Math.toDegrees(parkingPath.heading(0.0)));
         }
         tel.addData("Launch target (in, deg)", "%.1f, %.1f, %.0f",
                 launchPose.x(), launchPose.y(), Math.toDegrees(launchPose.heading()));
@@ -293,21 +277,6 @@ public abstract class BioBuzzAuto extends OpMode {
             tel.addData("From Start Y (in)", "%.2f", pose.y() - startPose.y());
             tel.addData("Distance to Launch (in)", "%.2f", pose.distance(launchPose));
             tel.addData("Distance to Park (in)", "%.2f", pose.distance(parkPose));
-            tel.addData("Distance off Approach (in)", "%.2f", distanceFromPath(approachPath, pose));
-            tel.addData("Distance off Parking Path (in)", "%.2f", distanceFromPath(parkingPath, pose));
-            Map<String, Object> commands = updatedCurrentStage && follower.following()
-                    ? follower.drivetrain.debug() : Collections.emptyMap();
-            double forwardCommand = ((Number) commands.getOrDefault("forward", 0.0)).doubleValue();
-            double strafeCommand = ((Number) commands.getOrDefault("strafe", 0.0)).doubleValue();
-            if (state == State.APPROACH) {
-                peakApproachForwardCommand = Math.max(peakApproachForwardCommand, Math.abs(forwardCommand));
-            } else if (state == State.PARKING) {
-                peakParkingStrafeCommand = Math.max(peakParkingStrafeCommand, Math.abs(strafeCommand));
-            }
-            tel.addData("Forward command", forwardCommand);
-            tel.addData("Strafe command", strafeCommand);
-            tel.addData("Peak approach forward command", "%.3f", peakApproachForwardCommand);
-            tel.addData("Peak parking strafe command", "%.3f", peakParkingStrafeCommand);
         }
         double flywheelVelocity = mechanisms.getFlywheelVelocity();
         tel.addData("Flywheel (ticks/s)", "%.0f", flywheelVelocity);

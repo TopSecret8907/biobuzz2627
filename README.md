@@ -68,10 +68,10 @@ Poses below are `(x, y, heading)` in field inches and degrees. The visualizer or
 
 | OpMode | Start | Launch | Park |
 | --- | --- | --- | --- |
-| [BioBuzz Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java) | (59, 136, 90°) | (59, 120, 90°) | (10, 118, 90°) |
+| [BioBuzz Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java) | (59, 136, 90°) | (59, 118, 90°) | (10, 118, 0°) |
 | [BioBuzz Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java) | (88, 136, 270°) | (87.6641, 122.276, 360°) | (139.0328, 45.9779, 123.9509°) |
 
-Near is a drive-only test. It switches to parking from its estimated pose after traveling 10 inches inward along the approach from the top wall. The robot parks to the right of the launcher as it faces the Hive, which is left on Field View. Near holds 90° and limits the target speed to 14 inches per second on approach and 16 inches per second while parking. The approach allows up to 4 inches of deviation after it starts moving inward. The initial approach and the parking leg have a 2-inch deviation limit. Dashboard shows **Peak approach forward command** and **Peak parking strafe command** after the test stops. Far turns on the way to Launch, then parks along a straight line facing opposite the direction of travel.
+Near is a drive-only test. It drives 18 inches inward from the top wall, turns the launcher end to the right, and drives straight to the red Loading Zone on the left of Field View. Edit `INWARD_DISTANCE_INCHES` and `RIGHT_DISTANCE_INCHES` in `BioBuzzAutoNear.java` to adjust the route. After the approach completes, the robot turns toward Park from its estimated pose and drives the amber line from there. Each step has a timeout. Far turns on the way to Launch, then parks along a straight line facing opposite the direction of travel.
 
 To preview either route, connect to the Control Hub Wi-Fi, open [FTC Dashboard](http://192.168.43.1:8080/dash), and select the **Field** view. Select the Auto on the Driver Station and press **INIT**. The BIOBUZZ map shows the teal approach and amber parking path. The white circle and heading line show the estimated robot pose during Auto. The field image comes from the [Pedro Pathing Visualizer](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp).
 

@@ -8,12 +8,15 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 @Autonomous(name = "BioBuzz Near", group = "BioBuzz")
 public class BioBuzzAutoNear extends BioBuzzAuto {
 
-    private static final double HEADING = Math.PI / 2;
+    private static final double INWARD_DISTANCE_INCHES = 18.0;
+    private static final double RIGHT_DISTANCE_INCHES = 49.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
     private static final double PARK_SPEED_IN_PER_SECOND = 16.0;
-    private static final Pose START = new Pose(59, 136, HEADING);
-    private static final Pose LAUNCH = new Pose(59, 120, HEADING);
-    private static final Pose PARK = new Pose(10, 118, HEADING);
+
+    // The launcher points opposite Pedro's chassis heading on this robot.
+    private static final Pose START = new Pose(59, 136, Math.PI / 2);
+    private static final Pose LAUNCH = START.withY(START.y() - INWARD_DISTANCE_INCHES);
+    private static final Pose PARK = new Pose(LAUNCH.x() - RIGHT_DISTANCE_INCHES, LAUNCH.y(), 0.0);
 
     public BioBuzzAutoNear() {
         super(StartPosition.NEAR, START, LAUNCH, PARK);
@@ -26,16 +29,13 @@ public class BioBuzzAutoNear extends BioBuzzAuto {
 
     @Override
     protected Path buildApproachPath() {
-        return driveTestLine(START, LAUNCH, APPROACH_SPEED_IN_PER_SECOND);
+        return Paths.line(START, LAUNCH).constant(START.heading())
+                .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(APPROACH_SPEED_IN_PER_SECOND));
     }
 
     @Override
     protected Path buildParkingPath(Pose from) {
-        return driveTestLine(from, PARK, PARK_SPEED_IN_PER_SECOND);
-    }
-
-    private static Path driveTestLine(Pose from, Pose to, double speedInchesPerSecond) {
-        return Paths.line(from, to).constant(HEADING)
-                .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(speedInchesPerSecond));
+        return Paths.line(from, PARK).reverseTangent()
+                .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PARK_SPEED_IN_PER_SECOND));
     }
 }
