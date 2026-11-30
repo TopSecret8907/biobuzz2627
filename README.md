@@ -33,7 +33,7 @@ Use these exact names in the active Robot Controller hardware configuration. Mat
 | `gate` | Servo | Auto and TeleOp | Closed at 0, open at 0.03 |
 | `flowerWedge` | Servo | Auto and TeleOp | Raised at 0, lowered at 0.45 |
 | `odometry` | goBILDA Pinpoint with 4-bar pods | Auto | Provides field position and heading to Pedro. |
-| `Webcam 1` | USB webcam | Red Far and Blue Far | Faces the Hive in the launcher’s direction and detects the target AprilTag cluster. |
+| `Webcam 1` | USB webcam | Auto | Faces the Hive in the launcher’s direction and detects the target AprilTag cluster. |
 | `dc` | Digital channel | TeleOp | Configured as an input. Telemetry shows the raw boolean. |
 
 [BiobuzzConstants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BiobuzzConstants.java) holds the shared drive configuration and Pinpoint setup. The offsets are **X −90.1 mm** and **Y 143.95 mm**, with the X pod reversed and the Y pod forward. Pinpoint reports field distances in inches. Auto combines the Pinpoint localizer, the same Pedro mecanum drivetrain used by TeleOp, and the Foresight path-following algorithm.
@@ -74,24 +74,25 @@ Poses below are `(x, y, heading)` in field inches and degrees. The visualizer or
 | [BioBuzz Blue Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueNear.java) | (85, 8, 270°) | (85, 26, 270°) | (134, 26, 180°) | `BLUE AUDIENCE` |
 | [BioBuzz Blue Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueFar.java) | (88, 136, 90°) | (88, 118, 90°) | (134, 44, ≈97°) | `BLUE SCORING` |
 
-Both Near OpModes are drive-only tests. They drive 18 inches inward, turn the launcher end to the right, and drive straight to their Loading Zone. Edit the two distances in [BioBuzzAutoNear.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java).
+Both Near OpModes drive 18 inches inward to Launch. After the launch attempt, they follow a straight path to their Loading Zone. Edit the two distances in [BioBuzzAutoNear.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java).
 
-Both Far OpModes drive straight 18 inches to Launch. They attempt to launch, turn in place, and follow one curve around the Hive stand to their Loading Zone. Edit the approach distance, parking control point, or Park pose in [BioBuzzAutoFar.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java). Blue routes rotate their Red counterparts 180° around the center of the field.
+Both Far OpModes drive straight 18 inches to Launch. After the launch attempt, they follow one curve around the Hive stand to their Loading Zone. Edit the approach distance, parking control point, or Park pose in [BioBuzzAutoFar.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java). Blue routes rotate their Red counterparts 180° around the center of the field.
 
 To preview a route, connect to the Control Hub Wi-Fi, open the **Field** view in FTC Dashboard, select the Auto on the Driver Station, and press **INIT**. The BIOBUZZ map shows the teal approach and amber parking path. The white circle and heading line show the estimated robot pose during Auto. [FTC Dashboard](http://192.168.43.1:8080/dash), [Pedro Pathing field image](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp)
 
-[BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the full sequence for Far.
+[BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the launch and parking sequence for all four OpModes.
 
 1. **Init** sets the follower pose, initializes the mechanisms, and opens `Webcam 1`.
-2. **Approach** follows the launch path. If it times out at 4 seconds, Auto skips the shot and attempts to park from the estimated robot pose. Dashboard updates the amber path to show that route.
-3. **Wait to launch** spins up the flywheel and waits up to 5 seconds for launch speed and a fresh, upright detection of the selected Hive cluster. The flywheel must be within 75 ticks/s of 1,150. Auto skips the shot and attempts to park if the camera is unavailable or either condition times out.
+2. **Approach** follows the launch path until it completes or the parking deadline arrives.
+3. **Wait to launch** spins up the flywheel and waits for a fresh, upright detection of the selected Hive cluster. Feeding starts when the flywheel is within 75 ticks/s of 1,150 and the Hive is up. If the camera is unavailable, Auto skips the shot and attempts to park.
 4. **Feed** opens the gate and runs the transfer for up to 4 seconds. If the target disappears or is no longer upright, Auto stops feeding and attempts to park.
-5. **Turn** stops the launcher and turns toward the start of the parking path. It has a 4-second timeout.
-6. **Park** follows the parking path. It ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
+5. **Park** stops the launcher and follows the parking path from the current pose. Pedro controls heading while driving. Parking ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
 
-Driver Station telemetry shows the alliance, target cluster, selected start, stage, target coordinates, live pose, remaining time, and flywheel speed. Far also reports the camera state, roll angle when detected, and launch result. Mount the webcam upright so the cluster roll indicates whether the cell is up.
+The parking deadline applies during approach, waiting, and feeding. It is 24.5 seconds after **Start** for Near and 19.5 seconds for Far. At the deadline, Auto follows the parking path from the current pose and Dashboard updates the amber line. Edit `NEAR(5.0)` and `FAR(10.0)` in `BioBuzzAuto.java` to set how many seconds remain before the overall cutoff.
 
-During either Near OpMode’s INIT, use **Pinpoint status** and the raw X and Y pod deltas to check sideways odometry by hand. A straight 12-inch push toward the Loading Zone should change **From Start X (in)** by about −12 on Red or +12 on Blue. A standard 4-bar pod should report a Y pod count change of roughly 6,000 ticks in magnitude.
+Driver Station telemetry shows the alliance, target cluster, selected start, stage, target coordinates, live pose, remaining time, and flywheel speed. It also reports the camera state, roll angle when detected, and launch result. Mount the webcam upright so the cluster roll indicates whether the cell is up.
+
+For drive testing, set `DRIVE_ONLY` to `true` in `BioBuzzAuto.java` and rebuild. All four OpModes will drive to Launch and then Park with the webcam and launcher off. During INIT, use **Pinpoint status** and the raw X and Y pod deltas to check odometry by hand. On a Near route, a straight 12-inch push toward the Loading Zone should change **From Start X (in)** by about −12 on Red or +12 on Blue. A standard 4-bar pod should report a Y pod count change of roughly 6,000 ticks in magnitude.
 
 ## Changing or testing the robot
 

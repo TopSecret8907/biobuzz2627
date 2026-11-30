@@ -19,12 +19,6 @@ public abstract class BioBuzzAutoNear extends BioBuzzAuto {
     protected BioBuzzAutoNear(Alliance alliance, HiveSide hiveSide) {
         super(alliance, StartPosition.NEAR, hiveSide, RED_START, RED_LAUNCH, RED_PARK);
     }
-
-    @Override
-    protected boolean driveOnly() {
-        return true;
-    }
-
     @Override
     protected Path buildApproachPath() {
         return Paths.line(startPose, launchPose).constant(startPose.heading())

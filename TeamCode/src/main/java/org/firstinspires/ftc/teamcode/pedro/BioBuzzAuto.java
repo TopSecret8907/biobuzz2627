@@ -24,13 +24,10 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAuto extends OpMode {
+    private static final boolean DRIVE_ONLY = true;
     static final double FIELD_SIZE_INCHES = 144.0;
-    private static final double APPROACH_TIMEOUT_SECONDS = 4.0;
-    private static final double TURN_TIMEOUT_SECONDS = 4.0;
-    private static final double TURN_TOLERANCE_RADIANS = Math.toRadians(5.0);
     private static final double PARKING_TIMEOUT_SECONDS = 14.0;
     private static final double AUTO_STOP_SECONDS = 29.5;
-    private static final double LAUNCH_READY_TIMEOUT_SECONDS = 5.0;
     private static final double FLYWHEEL_TOLERANCE = 75;
     private static final String WEBCAM_NAME = "Webcam 1";
     private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
@@ -50,18 +47,32 @@ public abstract class BioBuzzAuto extends OpMode {
         }
     }
 
-    protected enum StartPosition { FAR, NEAR }
+    protected enum StartPosition {
+        // Seconds reserved for the parking path.
+        NEAR(5.0), FAR(10.0);
+
+        final double parkingDeadlineSeconds;
+
+        StartPosition(double parkingReserveSeconds) {
+            parkingDeadlineSeconds = AUTO_STOP_SECONDS - parkingReserveSeconds;
+        }
+    }
+
     protected enum HiveSide { AUDIENCE, SCORING }
 
     private enum State {
-        READY(0), APPROACH(APPROACH_TIMEOUT_SECONDS), WAITING_TO_LAUNCH(LAUNCH_READY_TIMEOUT_SECONDS),
-        FEEDING(FEED_SECONDS), TURNING_TO_PARK(TURN_TIMEOUT_SECONDS),
-        PARKING(PARKING_TIMEOUT_SECONDS), COMPLETE(0), PATH_TIMED_OUT(0), AUTO_TIMED_OUT(0);
+        READY(0), APPROACH(0), WAITING_TO_LAUNCH(0),
+        FEEDING(FEED_SECONDS), PARKING(PARKING_TIMEOUT_SECONDS),
+        COMPLETE(0), PATH_TIMED_OUT(0), AUTO_TIMED_OUT(0);
 
         final double durationLimit;
 
         State(double durationLimit) {
             this.durationLimit = durationLimit;
+        }
+
+        boolean isBeforeParking() {
+            return this == APPROACH || this == WAITING_TO_LAUNCH || this == FEEDING;
         }
     }
 
@@ -79,7 +90,6 @@ public abstract class BioBuzzAuto extends OpMode {
     private Follower follower;
     private BioBuzzMechanisms mechanisms;
     private Path approachPath;
-    private Path parkingPath;
     private BioBuzzAutoFieldView fieldView;
     private GoBildaPinpointDriver driveTestPinpoint;
     private int initialXPodTicks;
@@ -105,10 +115,6 @@ public abstract class BioBuzzAuto extends OpMode {
 
     protected abstract Path buildParkingPath(Pose from);
 
-    protected boolean driveOnly() {
-        return false;
-    }
-
     @Override
     public void init() {
         state = State.READY;
@@ -117,13 +123,12 @@ public abstract class BioBuzzAuto extends OpMode {
         hiveDetection = null;
         FtcDashboard dashboard = FtcDashboard.getInstance();
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
-        tel.log().setCapacity(10);
+        tel.log().setCapacity(30);
         approachPath = buildApproachPath();
-        parkingPath = buildParkingPath(launchPose);
-        fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, parkingPath);
+        fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, buildParkingPath(launchPose));
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
-        if (driveOnly()) {
+        if (DRIVE_ONLY) {
             driveTestPinpoint = hardwareMap.get(GoBildaPinpointDriver.class, BiobuzzConstants.pinpointConfig.name.get());
             driveTestPinpoint.update();
             initialXPodTicks = driveTestPinpoint.getEncoderX();
@@ -134,7 +139,7 @@ public abstract class BioBuzzAuto extends OpMode {
         mechanisms.configureForAutonomous();
         stopLauncher();
         mechanisms.stopIntake();
-        if (!driveOnly()) {
+        if (!DRIVE_ONLY) {
             initHiveVision();
         }
         fieldView.show(startPose);
@@ -158,8 +163,9 @@ public abstract class BioBuzzAuto extends OpMode {
 
     @Override
     public void loop() {
+        double autoSeconds = autoTimer.seconds();
         // Stop outputs before the 30-second AUTO ends, including if a stage runs late.
-        if (autoTimer.seconds() >= AUTO_STOP_SECONDS) {
+        if (autoSeconds >= AUTO_STOP_SECONDS) {
             if (state != State.COMPLETE && state != State.PATH_TIMED_OUT && state != State.AUTO_TIMED_OUT) {
                 finish(State.AUTO_TIMED_OUT, "29.5 s Auto cutoff");
             }
@@ -170,14 +176,24 @@ public abstract class BioBuzzAuto extends OpMode {
         follower.update();
         updateHiveDetection();
 
+        if (state.isBeforeParking() && autoSeconds >= route.parkingDeadlineSeconds) {
+            String reason = "Parking deadline reached";
+            if (!DRIVE_ONLY) {
+                reason += state == State.FEEDING ? ", feeding stopped" : ", launch skipped";
+            }
+            parkFromCurrentPose(reason);
+            reportTelemetry();
+            return;
+        }
+
         switch (state) {
             case APPROACH:
                 if (!follower.isBusy()) {
-                    if (driveOnly()) {
-                        parkFromCurrentPose("Approach complete, turning toward Park");
+                    if (DRIVE_ONLY) {
+                        parkFromCurrentPose("Approach complete, parking");
                     } else if (visionPortal == null
                             || visionPortal.getCameraState() == VisionPortal.CameraState.ERROR) {
-                        finishLaunch("Webcam unavailable, launch skipped");
+                        parkFromCurrentPose("Webcam unavailable, launch skipped");
                     } else {
                         stopDrive();
                         launchCheckStartedNanos = System.nanoTime();
@@ -185,22 +201,12 @@ public abstract class BioBuzzAuto extends OpMode {
                         mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
                         enter(State.WAITING_TO_LAUNCH, "Waiting for upright Hive and flywheel speed");
                     }
-                } else if (stateTimer.seconds() >= APPROACH_TIMEOUT_SECONDS) {
-                    if (driveOnly()) {
-                        finish(State.PATH_TIMED_OUT, "Approach timed out before parking");
-                    } else {
-                        finishLaunch("Approach timed out, launch skipped");
-                    }
                 }
                 break;
 
             case WAITING_TO_LAUNCH:
-                double speedError = Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
-                        - mechanisms.getFlywheelVelocity());
-                if (stateTimer.seconds() >= LAUNCH_READY_TIMEOUT_SECONDS) {
-                    finishLaunch(hiveIsUp() ? "Flywheel timed out, launch skipped"
-                            : "Upright Hive not confirmed, launch skipped");
-                } else if (hiveIsUp() && speedError <= FLYWHEEL_TOLERANCE) {
+                if (hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
+                        - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE) {
                     mechanisms.startFeedingLauncher();
                     enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
                 }
@@ -208,19 +214,9 @@ public abstract class BioBuzzAuto extends OpMode {
 
             case FEEDING:
                 if (stateTimer.seconds() >= FEED_SECONDS) {
-                    finishLaunch("Feed timer complete");
+                    parkFromCurrentPose("Feed timer complete");
                 } else if (!hiveIsUp()) {
-                    finishLaunch("Upright Hive no longer confirmed, feeding stopped");
-                }
-                break;
-
-            case TURNING_TO_PARK:
-                double headingError = Angle.normalizeSigned(parkingPath.heading(0.0) - follower.pose().heading());
-                if (Math.abs(headingError) <= TURN_TOLERANCE_RADIANS) {
-                    follower.follow(parkingPath);
-                    enter(State.PARKING, "Turn complete, driving to Park");
-                } else if (stateTimer.seconds() >= TURN_TIMEOUT_SECONDS) {
-                    finish(State.PATH_TIMED_OUT, "Turn toward Park timed out");
+                    parkFromCurrentPose("Upright Hive no longer confirmed, feeding stopped");
                 }
                 break;
 
@@ -303,6 +299,9 @@ public abstract class BioBuzzAuto extends OpMode {
     }
 
     private void parkFromCurrentPose(String reason) {
+        if (!DRIVE_ONLY) {
+            launchResult = reason;
+        }
         Pose currentPose = follower.pose();
         if (currentPose.distance(parkPose) == 0) {
             finish(State.COMPLETE, "Already at park");
@@ -311,15 +310,10 @@ public abstract class BioBuzzAuto extends OpMode {
 
         stopDrive();
         stopLauncher();
-        parkingPath = buildParkingPath(currentPose);
+        Path parkingPath = buildParkingPath(currentPose);
         fieldView.setRoute(approachPath, parkingPath);
-        follower.hold(currentPose.withHeading(parkingPath.heading(0.0)));
-        enter(State.TURNING_TO_PARK, reason);
-    }
-
-    private void finishLaunch(String reason) {
-        launchResult = reason;
-        parkFromCurrentPose(reason);
+        follower.follow(parkingPath);
+        enter(State.PARKING, reason);
     }
 
     private void finish(State result, String reason) {
@@ -343,7 +337,7 @@ public abstract class BioBuzzAuto extends OpMode {
         tel.addData("Start relative to parking", route);
         tel.addData("Hive target", hiveClusterName);
         tel.addData("State", state);
-        tel.addData(driveOnly() ? "Drive test status" : "Auto status", stateReason);
+        tel.addData(DRIVE_ONLY ? "Drive test status" : "Auto status", stateReason);
         tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
         if (state.durationLimit > 0) {
             tel.addData("Stage time (s)", "%.1f / %.1f", stateTimer.seconds(), state.durationLimit);
@@ -352,15 +346,15 @@ public abstract class BioBuzzAuto extends OpMode {
             tel.addData("Path progress", "%.0f%%, segment %d",
                     follower.completion() * 100, follower.pathIndex() + 1);
         }
-        if (state == State.TURNING_TO_PARK) {
-            tel.addData("Turn target (deg)", "%.0f", Math.toDegrees(parkingPath.heading(0.0)));
-        }
         tel.addData("Launch target (in, deg)", "%.1f, %.1f, %.0f",
                 launchPose.x(), launchPose.y(), Math.toDegrees(launchPose.heading()));
         tel.addData("Park target (in)", "%.1f, %.1f", parkPose.x(), parkPose.y());
         double elapsed = state == State.READY ? 0 : autoTimer.seconds();
         tel.addData("AUTO seconds remaining", "%.1f", Math.max(0, 30.0 - elapsed));
-        if (!driveOnly()) {
+        if (state.isBeforeParking()) {
+            tel.addData("Seconds until parking deadline", "%.1f", Math.max(0, route.parkingDeadlineSeconds - elapsed));
+        }
+        if (!DRIVE_ONLY) {
             tel.addData("Hive camera", visionPortal == null ? "Webcam unavailable" : visionPortal.getCameraState());
             tel.addData("Hive upright", hiveIsUp());
             if (hiveDetection != null) {
@@ -374,7 +368,7 @@ public abstract class BioBuzzAuto extends OpMode {
         tel.addData("X (in)", pose.x());
         tel.addData("Y (in)", pose.y());
         tel.addData("Heading (deg)", Math.toDegrees(pose.heading()));
-        if (driveOnly()) {
+        if (DRIVE_ONLY) {
             if (state == State.READY) {
                 tel.addData("Pinpoint status", driveTestPinpoint.getDeviceStatus());
                 tel.addData("Pinpoint X pod delta (ticks)", driveTestPinpoint.getEncoderX() - initialXPodTicks);
