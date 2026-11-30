@@ -9,7 +9,7 @@ import com.pedropathing.paths.PathSegment;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 final class BioBuzzAutoFieldView {
-    private static final double FIELD_SIZE = 144.0;
+    private static final double FIELD_SIZE = BioBuzzAuto.FIELD_SIZE_INCHES;
     private static final double ROBOT_MARKER_RADIUS = 4.5;
     private static final double UPDATE_INTERVAL_MS = 100.0;
     private static final int SAMPLES_PER_SEGMENT = 24;
