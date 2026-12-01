@@ -93,7 +93,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     }
 
-    private void countTrues(boolean pollen1, boolean pollen2, boolean pollen3, boolean pollen4) {
+    private void countPollen(boolean pollen1, boolean pollen2, boolean pollen3, boolean pollen4) {
         List<Boolean> pollenList = List.of(pollen1, pollen2, pollen3, pollen4);
         int pollenCount = 0;
         for (boolean pollen : pollenList) {
@@ -110,7 +110,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
         telemetry.addData("targetVelocity", BioBuzzMechanisms.LAUNCH_VELOCITY);
         telemetry.addData("flywheelPower", mechanisms.getFlywheelPower());
         telemetry.addData("dc", digitalChannel.getState());
-        countTrues(false, false, false, false);
+        countPollen(false, false, false, false);
         telemetry.update();
     }
 }
