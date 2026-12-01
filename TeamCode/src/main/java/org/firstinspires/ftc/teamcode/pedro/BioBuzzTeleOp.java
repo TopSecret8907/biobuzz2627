@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import java.util.List;
 
 @TeleOp
 public class BioBuzzTeleOp extends LinearOpMode {
@@ -92,12 +93,24 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     }
 
+    private void countTrues(boolean pollen1, boolean pollen2, boolean pollen3, boolean pollen4) {
+        List<Boolean> pollenList = List.of(pollen1, pollen2, pollen3, pollen4);
+        int pollenCount = 0;
+        for (boolean pollen : pollenList) {
+            if (pollen) {
+                pollenCount += 1;
+            }
+        }
+        telemetry.addData("Pollen Count", pollenCount);
+    }
+
     private void updateTelemetry(BioBuzzMechanisms mechanisms, DigitalChannel digitalChannel) {
         telemetry.addLine("Motors");
         telemetry.addData("flywheelVelocity", mechanisms.getFlywheelVelocity());
         telemetry.addData("targetVelocity", BioBuzzMechanisms.LAUNCH_VELOCITY);
         telemetry.addData("flywheelPower", mechanisms.getFlywheelPower());
         telemetry.addData("dc", digitalChannel.getState());
+        countTrues(false, false, false, false);
         telemetry.update();
     }
 }
