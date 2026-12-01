@@ -285,7 +285,7 @@ public abstract class BioBuzzAuto extends OpMode {
 
     private boolean hiveIsUp() {
         // With the camera upright, an upside-down cluster can be seen on the lowered cell.
-        return hiveDetection != null && Math.abs(hiveDetection.ftcPose.roll) < 90.0;
+        return hiveDetection != null && hiveDetection.ftcPose.roll < 90.0 || hiveDetection.ftcPose.roll > -90;
     }
 
     private void enter(State nextState, String reason) {
