@@ -17,15 +17,19 @@ public class BioBuzzTeleOp extends LinearOpMode {
     public void runOpMode() {
         BioBuzzMechanisms mechanisms = new BioBuzzMechanisms(hardwareMap);
         MecanumDrive drive = new MecanumDrive(hardwareMap);
-        DigitalChannel digitalChannel = hardwareMap.get(DigitalChannel.class, "dc");
-        digitalChannel.setMode(DigitalChannel.Mode.INPUT);
+        DigitalChannel dc1 = hardwareMap.get(DigitalChannel.class, "dc1");
+        DigitalChannel dc2 = hardwareMap.get(DigitalChannel.class, "dc2");
+        DigitalChannel dc3 = hardwareMap.get(DigitalChannel.class, "dc3");
+        DigitalChannel dc4 = hardwareMap.get(DigitalChannel.class, "dc4");
+        dc1.setMode(DigitalChannel.Mode.INPUT);
+        dc2.setMode(DigitalChannel.Mode.INPUT);
+        dc3.setMode(DigitalChannel.Mode.INPUT);
+        dc4.setMode(DigitalChannel.Mode.INPUT);
 
         // The original ramp counts time spent waiting for Start.
         ElapsedTime flywheelTimer = new ElapsedTime();
         flywheelTimer.reset();
         mechanisms.initialize();
-        telemetry.addData("dc init", digitalChannel.getState());
-        telemetry.update();
 
         waitForStart();
 
@@ -48,7 +52,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
                     }
                 }
 
-                updateTelemetry(mechanisms, digitalChannel);
+                List<Boolean> dcList = List.of(dc1.getState(), dc2.getState(), dc3.getState(), dc4.getState());
+                updateTelemetry(mechanisms, dcList);
             }
         }
     }
@@ -93,8 +98,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     }
 
-    private void countPollen(boolean pollen1, boolean pollen2, boolean pollen3, boolean pollen4) {
-        List<Boolean> pollenList = List.of(pollen1, pollen2, pollen3, pollen4);
+    private void countPollen(List<Boolean> pollenList) {
         int pollenCount = 0;
         for (boolean pollen : pollenList) {
             if (pollen) {
@@ -104,13 +108,12 @@ public class BioBuzzTeleOp extends LinearOpMode {
         telemetry.addData("Pollen Count", pollenCount);
     }
 
-    private void updateTelemetry(BioBuzzMechanisms mechanisms, DigitalChannel digitalChannel) {
+    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
         telemetry.addLine("Motors");
         telemetry.addData("flywheelVelocity", mechanisms.getFlywheelVelocity());
         telemetry.addData("targetVelocity", BioBuzzMechanisms.LAUNCH_VELOCITY);
         telemetry.addData("flywheelPower", mechanisms.getFlywheelPower());
-        telemetry.addData("dc", digitalChannel.getState());
-        countPollen(false, false, false, false);
+        countPollen(list);
         telemetry.update();
     }
 }
