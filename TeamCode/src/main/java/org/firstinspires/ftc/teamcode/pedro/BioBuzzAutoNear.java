@@ -14,7 +14,7 @@ public abstract class BioBuzzAutoNear extends BioBuzzAuto {
     // The launcher points opposite Pedro's chassis heading on this robot.
     private static final Pose RED_START = new Pose(59, 136, Math.PI / 2);
     private static final Pose RED_LAUNCH = RED_START.withY(RED_START.y() - INWARD_DISTANCE_INCHES);
-    private static final Pose RED_PARK = new Pose(RED_LAUNCH.x() - RIGHT_DISTANCE_INCHES, RED_LAUNCH.y());
+    private static final Pose RED_PARK = new Pose(RED_LAUNCH.x() - RIGHT_DISTANCE_INCHES, RED_LAUNCH.y(), Math.PI / 2);
 
     protected BioBuzzAutoNear(Alliance alliance, HiveSide hiveSide) {
         super(alliance, StartPosition.NEAR, hiveSide, RED_START, RED_LAUNCH, RED_PARK);
