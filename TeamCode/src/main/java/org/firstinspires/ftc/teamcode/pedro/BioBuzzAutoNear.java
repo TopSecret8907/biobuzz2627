@@ -27,7 +27,7 @@ public abstract class BioBuzzAutoNear extends BioBuzzAuto {
 
     @Override
     protected Path buildParkingPath(Pose from) {
-        return Paths.line(from, parkPose).reverseTangent()
+        return Paths.line(from, parkPose).constant(from.heading())
                 .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PARK_SPEED_IN_PER_SECOND));
     }
 }
