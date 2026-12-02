@@ -34,7 +34,7 @@ public final class BioBuzzMechanisms {
         flywheel1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flywheel1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(50, 0, 0, 14.4));
+                new PIDFCoefficients(200, 0, 0, 12.6));
     }
 
     public void configureForAutonomous() {
