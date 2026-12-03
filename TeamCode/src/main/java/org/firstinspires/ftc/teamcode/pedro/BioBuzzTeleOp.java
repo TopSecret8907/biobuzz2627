@@ -17,14 +17,14 @@ public class BioBuzzTeleOp extends LinearOpMode {
     public void runOpMode() {
         BioBuzzMechanisms mechanisms = new BioBuzzMechanisms(hardwareMap);
         MecanumDrive drive = new MecanumDrive(hardwareMap);
-        DigitalChannel dc1 = hardwareMap.get(DigitalChannel.class, "dc1");
-        DigitalChannel dc2 = hardwareMap.get(DigitalChannel.class, "dc2");
-        DigitalChannel dc3 = hardwareMap.get(DigitalChannel.class, "dc3");
-        DigitalChannel dc4 = hardwareMap.get(DigitalChannel.class, "dc4");
-        dc1.setMode(DigitalChannel.Mode.INPUT);
-        dc2.setMode(DigitalChannel.Mode.INPUT);
-        dc3.setMode(DigitalChannel.Mode.INPUT);
-        dc4.setMode(DigitalChannel.Mode.INPUT);
+//        DigitalChannel dc1 = hardwareMap.get(DigitalChannel.class, "dc1");
+//        DigitalChannel dc2 = hardwareMap.get(DigitalChannel.class, "dc2");
+//        DigitalChannel dc3 = hardwareMap.get(DigitalChannel.class, "dc3");
+//        DigitalChannel dc4 = hardwareMap.get(DigitalChannel.class, "dc4");
+//        dc1.setMode(DigitalChannel.Mode.INPUT);
+//        dc2.setMode(DigitalChannel.Mode.INPUT);
+//        dc3.setMode(DigitalChannel.Mode.INPUT);
+//        dc4.setMode(DigitalChannel.Mode.INPUT);
 
         // The original ramp counts time spent waiting for Start.
         ElapsedTime flywheelTimer = new ElapsedTime();
@@ -52,8 +52,9 @@ public class BioBuzzTeleOp extends LinearOpMode {
                     }
                 }
 
-                List<Boolean> dcList = List.of(dc1.getState(), dc2.getState(), dc3.getState(), dc4.getState());
-                updateTelemetry(mechanisms, dcList);
+//                List<Boolean> dcList = List.of(dc1.getState(), dc2.getState(), dc3.getState(), dc4.getState());
+//                updateTelemetry(mechanisms, dcList);
+                updateTelemetry(mechanisms);
             }
         }
     }
@@ -73,9 +74,6 @@ public class BioBuzzTeleOp extends LinearOpMode {
         }
         if (gamepad1.dpadUpWasReleased()) {
             mechanisms.stopIntake();
-        }
-        if (gamepad1.dpadDownWasPressed()) {
-            mechanisms.stopFlywheel();
         }
         if (gamepad1.leftTriggerWasPressed()) {
             mechanisms.startFeedingLauncher();
@@ -98,22 +96,23 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     }
 
-    private void countPollen(List<Boolean> pollenList) {
-        int pollenCount = 0;
-        for (boolean pollen : pollenList) {
-            if (pollen) {
-                pollenCount += 1;
-            }
-        }
-        telemetry.addData("Pollen Count", pollenCount);
-    }
+//    private void countPollen(List<Boolean> pollenList) {
+//        int pollenCount = 0;
+//        for (boolean pollen : pollenList) {
+//            if (pollen) {
+//                pollenCount += 1;
+//            }
+//        }
+//        telemetry.addData("Pollen Count", pollenCount);
+//    }
 
-    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
+//    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
+    private void updateTelemetry(BioBuzzMechanisms mechanisms) {
         telemetry.addLine("Motors");
         telemetry.addData("flywheelVelocity", mechanisms.getFlywheelVelocity());
         telemetry.addData("targetVelocity", BioBuzzMechanisms.LAUNCH_VELOCITY);
         telemetry.addData("flywheelPower", mechanisms.getFlywheelPower());
-        countPollen(list);
+//        countPollen(list);
         telemetry.update();
     }
 }
