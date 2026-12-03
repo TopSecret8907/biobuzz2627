@@ -115,6 +115,11 @@ public abstract class BioBuzzAuto extends OpMode {
 
     protected abstract Path buildParkingPath(Pose from);
 
+    /** The curve control point for the parking path, if it uses one. Null for a straight line. */
+    protected Pose parkingControlPoint() {
+        return null;
+    }
+
     @Override
     public void init() {
         state = State.READY;
@@ -125,7 +130,7 @@ public abstract class BioBuzzAuto extends OpMode {
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
         tel.log().setCapacity(30);
         approachPath = buildApproachPath();
-        fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, buildParkingPath(launchPose));
+        fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, buildParkingPath(launchPose), parkingControlPoint());
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
         if (DRIVE_ONLY) {
@@ -311,7 +316,7 @@ public abstract class BioBuzzAuto extends OpMode {
         stopDrive();
         stopLauncher();
         Path parkingPath = buildParkingPath(currentPose);
-        fieldView.setRoute(approachPath, parkingPath);
+        fieldView.setRoute(approachPath, parkingPath, parkingControlPoint());
         follower.follow(parkingPath);
         enter(State.PARKING, reason);
     }
