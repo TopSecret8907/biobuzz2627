@@ -70,9 +70,9 @@ Poses below are `(x, y, heading)` in field inches and degrees. The visualizer or
 | OpMode | Start | Launch | Park | Hive cluster |
 | --- | --- | --- | --- | --- |
 | [BioBuzz Red Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedNear.java) | (59, 136, 90°) | (59, 118, 90°) | (10, 118, 0°) | `RED SCORING` |
-| [BioBuzz Red Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedFar.java) | (56, 8, 270°) | (56, 26, 270°) | (10, 100, ≈277°) | `RED AUDIENCE` |
+| [BioBuzz Red Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedFar.java) | (56, 8, 270°) | (56, 26, 270°) | (10, 100, 270°) | `RED AUDIENCE` |
 | [BioBuzz Blue Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueNear.java) | (85, 8, 270°) | (85, 26, 270°) | (134, 26, 180°) | `BLUE AUDIENCE` |
-| [BioBuzz Blue Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueFar.java) | (88, 136, 90°) | (88, 118, 90°) | (134, 44, ≈97°) | `BLUE SCORING` |
+| [BioBuzz Blue Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueFar.java) | (88, 136, 90°) | (88, 118, 90°) | (134, 44, 90°) | `BLUE SCORING` |
 
 Both Near OpModes drive 18 inches inward to Launch. After the launch attempt, they follow a straight path to their Loading Zone. Edit the two distances in [BioBuzzAutoNear.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java).
 

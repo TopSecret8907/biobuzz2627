@@ -34,8 +34,12 @@ public abstract class BioBuzzAutoFar extends BioBuzzAuto {
 
     @Override
     protected Path buildParkingPath(Pose from) {
-        // Bend around the Hive stand on the way to the Loading Zone.
-        return Paths.curve(from, parkControl, parkPose).reverseTangent()
+        // Bend around the Hive stand on the way to the Loading Zone. Heading is held
+        // constant (not reverseTangent) so the chassis doesn't rotate through the turn -
+        // the shot is already taken by this point, so there's no need to keep the
+        // launcher/webcam end facing the direction of travel, and holding heading fixed
+        // keeps the robot's footprint from swinging wider than the planned curve.
+        return Paths.curve(from, parkControl, parkPose).constant(from.heading())
                 .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PARK_SPEED_IN_PER_SECOND));
     }
 }
