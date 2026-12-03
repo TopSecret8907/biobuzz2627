@@ -23,7 +23,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public abstract class BioBuzzAuto extends OpMode {
+public abstract class BioBuzzAutoNoMoose extends OpMode {
     private static final boolean DRIVE_ONLY = false;
     static final double FIELD_SIZE_INCHES = 144.0;
     private static final double PARKING_TIMEOUT_SECONDS = 14.0;
@@ -101,8 +101,8 @@ public abstract class BioBuzzAuto extends OpMode {
 
     MultipleTelemetry tel;
 
-    protected BioBuzzAuto(Alliance alliance, StartPosition route, HiveSide hiveSide,
-                         Pose redStart, Pose redLaunch, Pose redPark) {
+    protected BioBuzzAutoNoMoose(Alliance alliance, StartPosition route, HiveSide hiveSide,
+                                 Pose redStart, Pose redLaunch, Pose redPark) {
         this.alliance = alliance;
         this.route = route;
         startPose = alliance.fromRed(redStart);

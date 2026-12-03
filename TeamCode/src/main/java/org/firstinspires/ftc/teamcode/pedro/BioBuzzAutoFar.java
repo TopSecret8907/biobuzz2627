@@ -4,7 +4,7 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-public abstract class BioBuzzAutoFar extends BioBuzzAuto {
+public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     private static final double INWARD_DISTANCE_INCHES = 18.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
     private static final double PARK_SPEED_IN_PER_SECOND = 16.0;
