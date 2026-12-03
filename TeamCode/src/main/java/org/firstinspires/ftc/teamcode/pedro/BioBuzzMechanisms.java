@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public final class BioBuzzMechanisms {
-    public static final int LAUNCH_VELOCITY = 1150;
+    public static final int LAUNCH_VELOCITY = 1200;
     private static final double LAUNCH_TRANSFER_POWER = 0.18;
 
     private final Servo gate;

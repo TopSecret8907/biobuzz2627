@@ -11,6 +11,7 @@ public class BioBuzzTeleOpLaunchTest extends LinearOpMode {
     private static final double INITIAL_VELOCITY_FRACTION = 0.5;
     private static final double INTERMEDIATE_VELOCITY_FRACTION = 0.8;
     private static boolean flywheelStatus = true;
+    private static boolean flywheelAtTargetStage;
     @Override
     public void runOpMode() {
         BioBuzzMechanisms mechanisms = new BioBuzzMechanisms(hardwareMap);
@@ -25,7 +26,7 @@ public class BioBuzzTeleOpLaunchTest extends LinearOpMode {
 
         if (opModeIsActive()) {
             mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
-            boolean flywheelAtTargetStage = false;
+            flywheelAtTargetStage = false;
             while (opModeIsActive()) {
                 drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
                         gamepad1.right_bumper);
@@ -59,11 +60,14 @@ public class BioBuzzTeleOpLaunchTest extends LinearOpMode {
             mechanisms.stopIntake();
             mechanisms.stopTransfer();
         }
-        if (gamepad1.dpadUpWasReleased()) {
+        if (gamepad1.leftBumperWasReleased()) {
             flywheelStatus = true;
+            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
+            flywheelAtTargetStage = false;
         }
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad1.rightBumperWasReleased()) {
             flywheelStatus = false;
+            mechanisms.stopFlywheel();
         }
         if (gamepad1.leftTriggerWasPressed()) {
             mechanisms.startFeedingLauncher();
