@@ -27,7 +27,7 @@ public class BiobuzzConstants {
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
     });
-    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+    public static PinpointConfig pinpointConfig = new PinpointConfig(c -> {
         c.name.set("odometry");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(-2.5615611038808748);
@@ -37,19 +37,19 @@ public class BiobuzzConstants {
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
-    public static PinpointConfig pinpointConfig = new PinpointConfig(c -> {
-        c.name.set("odometry");
-        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.xPodOffset.set(-90.1);
-        c.yPodOffset.set(143.95);
-        c.offsetUnits.set(DistanceUnit.MM);
+//    public static PinpointConfig pinpointConfig = new PinpointConfig(c -> {
+//        c.name.set("odometry");
+//        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+//        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+//        c.xPodOffset.set(-90.1);
+//        c.yPodOffset.set(143.95);
+//        c.offsetUnits.set(DistanceUnit.MM);
 
 
 //        c.xPodOffset.set(-1.9233093862458477);
 //        c.yPodOffset.set(6.664016603484868);
-        c.globalDistanceUnit.set(DistanceUnit.INCH);
+//        c.globalDistanceUnit.set(DistanceUnit.INCH);
 //        c.offsetUnits.set(DistanceUnit.INCH);
 
 
@@ -59,7 +59,7 @@ public class BiobuzzConstants {
 //        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 //        c.globalDistanceUnit.set(DistanceUnit.INCH);
 //        c.offsetUnits.set(DistanceUnit.INCH);
-    });
+//    });
 
 // http://192.168.43.1:10158/
     public static ForesightConfig foresightConfig = new ForesightConfig(
