@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public final class BioBuzzMechanisms {
-    public static final int LAUNCH_VELOCITY = 1150;
+    public static final int LAUNCH_VELOCITY = 1200;
     private static final double LAUNCH_TRANSFER_POWER = 0.18;
 
     private final Servo gate;
@@ -34,7 +34,7 @@ public final class BioBuzzMechanisms {
         flywheel1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flywheel1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(50, 0, 0, 14.4));
+                new PIDFCoefficients(200, 0, 0, 12.6));
     }
 
     public void configureForAutonomous() {
@@ -75,7 +75,7 @@ public final class BioBuzzMechanisms {
     }
 
     public void setFlowerWedgeLowered(boolean lowered) {
-        flowerWedge.setPosition(lowered ? 0.45 : 0);
+        flowerWedge.setPosition(lowered ? 0.55 : 0);
     }
 
     public void setFlywheelVelocity(double ticksPerSecond) {
