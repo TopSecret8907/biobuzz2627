@@ -18,12 +18,12 @@ final class BioBuzzAutoFieldView {
     private final Canvas routeOverlay = new Canvas();
     private final ElapsedTime updateTimer = new ElapsedTime();
 
-    BioBuzzAutoFieldView(FtcDashboard dashboard, Path approachPath, Path parkingPath) {
+    BioBuzzAutoFieldView(FtcDashboard dashboard, Path approachPath, Path parkingPath, Pose parkingControlPoint) {
         this.dashboard = dashboard;
-        setRoute(approachPath, parkingPath);
+        setRoute(approachPath, parkingPath, parkingControlPoint);
     }
 
-    void setRoute(Path approachPath, Path parkingPath) {
+    void setRoute(Path approachPath, Path parkingPath, Pose parkingControlPoint) {
         routeOverlay.clear();
         // Dashboard rotates its centered drawing frame 90 degrees relative to the field image.
         // In that frame, (-72, 72) is the image's lower-left corner. Match Pedro's axes there.
@@ -36,6 +36,9 @@ final class BioBuzzAutoFieldView {
         drawMarker(routeOverlay, approachPath.get(0), "Start", 3);
         drawMarker(routeOverlay, approachPath.endPose(), "Launch", -6);
         drawMarker(routeOverlay, parkingPath.endPose(), "Park", 3);
+        if (parkingControlPoint != null) {
+            drawMarker(routeOverlay, parkingControlPoint, "Control", 6);
+        }
     }
 
     void update(Pose robotPose) {

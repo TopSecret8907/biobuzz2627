@@ -27,6 +27,11 @@ public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     }
 
     @Override
+    protected Pose parkingControlPoint() {
+        return parkControl;
+    }
+
+    @Override
     protected Path buildApproachPath() {
         return Paths.line(startPose, launchPose).constant(startPose.heading())
                 .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(APPROACH_SPEED_IN_PER_SECOND));
