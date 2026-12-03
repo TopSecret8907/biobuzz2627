@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public final class BioBuzzMechanisms {
     public static final int LAUNCH_VELOCITY = 1200;
-    private static final double LAUNCH_TRANSFER_POWER = 0.18;
+    private static final double LAUNCH_TRANSFER_POWER = 0.5;
 
     private final Servo gate;
     private final Servo flowerWedge;
