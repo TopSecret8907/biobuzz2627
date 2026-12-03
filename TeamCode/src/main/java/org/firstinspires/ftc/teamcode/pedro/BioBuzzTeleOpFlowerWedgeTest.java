@@ -19,10 +19,10 @@ public class BioBuzzTeleOpFlowerWedgeTest extends LinearOpMode {
     }
     private void updateMechanismControls(BioBuzzMechanisms mechanisms) {
         // Preserve the write order when controls share a motor in the same loop.
-        if (gamepad1.circleWasPressed()) {
+        if (gamepad1.rightTriggerWasPressed()) {
             mechanisms.setFlowerWedgeLowered(true);
         }
-        if (gamepad1.triangleWasPressed()) {
+        if (gamepad1.leftTriggerWasPressed()) {
             mechanisms.setFlowerWedgeLowered(false);
         }
 
