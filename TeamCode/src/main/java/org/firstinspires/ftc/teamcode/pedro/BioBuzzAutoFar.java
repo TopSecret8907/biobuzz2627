@@ -14,12 +14,12 @@ public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     // The launcher points opposite Pedro's chassis heading on this robot.
     private static final Pose RED_START = new Pose(56, 8, Math.toRadians(270));
     private static final Pose RED_LAUNCH = new Pose(56, 8 + INWARD_DISTANCE_INCHES, Math.toRadians(270));
-    private static final Pose RED_PARK = new Pose(10, 100, Math.toRadians(270));
+    private static final Pose RED_PARK = new Pose(12, 94, Math.toRadians(270));
     // Pulled further still from the Hive's near corner (~47, 48). With this control
     // point the path's X has already dropped below the Hive's left edge (with ~34"
     // to spare) before its Y ever climbs up to the Hive's bottom edge, so the two
     // never overlap even before accounting for the robot's own footprint.
-    private static final Pose RED_PARK_CONTROL = new Pose(6.5, 43, Math.toRadians(270));
+    private static final Pose RED_PARK_CONTROL = new Pose(19, 28, Math.toRadians(270));
 
     private final Pose parkControl;
 
