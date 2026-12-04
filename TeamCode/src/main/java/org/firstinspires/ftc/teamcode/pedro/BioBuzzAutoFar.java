@@ -5,9 +5,10 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
-    private static final double INWARD_DISTANCE_INCHES = 18.0;
+// inward distance went from 18 in to 10 in to 2 in
+    private static final double INWARD_DISTANCE_INCHES = 2.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
-    // park speed was 16.0 but didn't move. i changed it to 25.0 and now it does.
+// park speed was 16.0 but didn't move. i changed it to 25.0 and now it does.
     private static final double PARK_SPEED_IN_PER_SECOND = 25.0;
 // in the pedro pathing visualizer the length and width of the robot are:
 // length: ?? width: ??
@@ -20,7 +21,7 @@ public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     // point the path's X has already dropped below the Hive's left edge (with ~34"
     // to spare) before its Y ever climbs up to the Hive's bottom edge, so the two
     // never overlap even before accounting for the robot's own footprint.
-    private static final Pose RED_PARK_CONTROL = new Pose(19, 28, Math.toRadians(270));
+    private static final Pose RED_PARK_CONTROL = new Pose(23, 28, Math.toRadians(270));
 
     private final Pose parkControl;
 
