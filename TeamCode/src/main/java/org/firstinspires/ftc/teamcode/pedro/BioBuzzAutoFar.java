@@ -7,7 +7,8 @@ import com.pedropathing.paths.Path;
 public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     private static final double INWARD_DISTANCE_INCHES = 18.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
-    private static final double PARK_SPEED_IN_PER_SECOND = 16.0;
+    // park speed was 16.0 but didn't move. i changed it to 25.0 and now it does.
+    private static final double PARK_SPEED_IN_PER_SECOND = 25.0;
 // in the pedro pathing visualizer the length and width of the robot are:
 // length: ?? width: ??
 
