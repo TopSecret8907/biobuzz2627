@@ -8,6 +8,8 @@ public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     private static final double INWARD_DISTANCE_INCHES = 18.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
     private static final double PARK_SPEED_IN_PER_SECOND = 16.0;
+// in the pedro pathing visualizer the length and width of the robot are:
+// length: ?? width: ??
 
     // The launcher points opposite Pedro's chassis heading on this robot.
     private static final Pose RED_START = new Pose(56, 8, Math.toRadians(270));
@@ -17,7 +19,7 @@ public abstract class BioBuzzAutoFar extends BioBuzzAutoNoMoose {
     // point the path's X has already dropped below the Hive's left edge (with ~34"
     // to spare) before its Y ever climbs up to the Hive's bottom edge, so the two
     // never overlap even before accounting for the robot's own footprint.
-    private static final Pose RED_PARK_CONTROL = new Pose(0, 20, Math.toRadians(270));
+    private static final Pose RED_PARK_CONTROL = new Pose(6.5, 43, Math.toRadians(270));
 
     private final Pose parkControl;
 

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
-    private static final boolean DRIVE_ONLY = false;
+    private static final boolean DRIVE_ONLY = true;
     static final double FIELD_SIZE_INCHES = 144.0;
     private static final double PARKING_TIMEOUT_SECONDS = 14.0;
     private static final double AUTO_STOP_SECONDS = 29.5;
