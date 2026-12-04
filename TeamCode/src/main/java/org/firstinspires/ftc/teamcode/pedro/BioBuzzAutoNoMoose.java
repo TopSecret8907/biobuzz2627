@@ -28,7 +28,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     static final double FIELD_SIZE_INCHES = 144.0;
     private static final double PARKING_TIMEOUT_SECONDS = 14.0;
     private static final double AUTO_STOP_SECONDS = 29.5;
-    private static final double FLYWHEEL_TOLERANCE = 30;
+    private static final double FLYWHEEL_TOLERANCE = 20;
 //    private static final String WEBCAM_NAME = "Webcam 1";
 //    private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
 
