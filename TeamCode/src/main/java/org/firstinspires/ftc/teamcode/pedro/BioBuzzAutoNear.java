@@ -11,7 +11,7 @@ public abstract class BioBuzzAutoNear extends BioBuzzAutoNoMoose {
     private static final double INWARD_DISTANCE_INCHES = 2;
     private static final double RIGHT_DISTANCE_INCHES = 49.0;
     private static final double APPROACH_SPEED_IN_PER_SECOND = 14.0;
-    private static final double PARK_SPEED_IN_PER_SECOND = 16.0;
+    private static final double PARK_SPEED_IN_PER_SECOND = 20.0;
 
     private static final double FRONT_DISTANCE_INCHES = 16.0;
 
