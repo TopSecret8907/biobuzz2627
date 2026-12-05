@@ -71,7 +71,7 @@ public final class BioBuzzMechanisms {
     }
 
     public void setGateOpen(boolean open) {
-        gate.setPosition(open ? 0.03 : 0);
+        gate.setPosition(open ? 0.035 : 0);
     }
 
     public void setFlowerWedgeLowered(boolean lowered) {
