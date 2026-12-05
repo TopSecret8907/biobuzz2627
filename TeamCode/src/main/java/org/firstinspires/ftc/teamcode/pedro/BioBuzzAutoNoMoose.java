@@ -33,7 +33,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 //    private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
 
     // Timed feed for four preloads. Tune on the robot with a full load.
-    private static final double FEED_SECONDS = 4.0;
+    private static final double FEED_SECONDS = 6.0;
     protected enum Alliance {
         RED, BLUE;
 
