@@ -49,7 +49,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
     protected enum StartPosition {
         // Seconds reserved for the parking path.
-        NEAR(5.0), FAR(10.0);
+        NEAR(4.0), FAR(10.0);
 
         final double parkingDeadlineSeconds;
 
