@@ -34,6 +34,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
     // Timed feed for four preloads. Tune on the robot with a full load.
     private static final double FEED_SECONDS = 6.0;
+
     protected enum Alliance {
         RED, BLUE;
 
@@ -58,7 +59,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         }
     }
 
-    protected enum HiveSide { AUDIENCE, SCORING }
+    protected enum HiveSide {AUDIENCE, SCORING}
 
     private enum State {
         READY(0), APPROACH(0), WAITING_TO_LAUNCH(0),
@@ -94,7 +95,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     private GoBildaPinpointDriver driveTestPinpoint;
     private int initialXPodTicks;
     private int initialYPodTicks;
-//    private VisionPortal visionPortal;
+    //    private VisionPortal visionPortal;
 //    private AprilTagProcessor aprilTag;
 //    private AprilTagClusterDetection hiveDetection;
     private long launchCheckStartedNanos;
@@ -115,7 +116,9 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
     protected abstract Path buildParkingPath(Pose from);
 
-    /** The curve control point for the parking path, if it uses one. Null for a straight line. */
+    /**
+     * The curve control point for the parking path, if it uses one. Null for a straight line.
+     */
     protected Pose parkingControlPoint() {
         return null;
     }
