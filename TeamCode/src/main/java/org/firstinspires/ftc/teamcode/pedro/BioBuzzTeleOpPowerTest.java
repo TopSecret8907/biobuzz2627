@@ -19,7 +19,6 @@ public class BioBuzzTeleOpPowerTest extends LinearOpMode {
     private static final int FLYWHEEL_STAGE_MS = 4000;
     private static final double INITIAL_VELOCITY_FRACTION = 0.5;
     private static final double INTERMEDIATE_VELOCITY_FRACTION = 0.8;
-    private static boolean flywheelStatus = false;
     MultipleTelemetry tel;
 
     @Override
@@ -44,7 +43,7 @@ public class BioBuzzTeleOpPowerTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
+            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
             while (opModeIsActive()) {
                 drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
                         gamepad1.right_bumper);
