@@ -70,7 +70,7 @@ public class BioBuzzTeleOpPowerTest extends LinearOpMode {
             mechanisms.stopTransfer();
         }
         if (gamepad2.dpadUpWasPressed()) {
-            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
+            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
         }
         if (gamepad2.dpadDownWasPressed()) {
             mechanisms.stopFlywheel();
