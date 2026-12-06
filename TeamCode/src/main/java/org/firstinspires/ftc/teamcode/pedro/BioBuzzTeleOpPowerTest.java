@@ -16,9 +16,6 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 @TeleOp
 public class BioBuzzTeleOpPowerTest extends LinearOpMode {
-    private static final int FLYWHEEL_STAGE_MS = 4000;
-    private static final double INITIAL_VELOCITY_FRACTION = 0.5;
-    private static final double INTERMEDIATE_VELOCITY_FRACTION = 0.8;
     MultipleTelemetry tel;
 
     @Override
@@ -149,6 +146,9 @@ public class BioBuzzTeleOpPowerTest extends LinearOpMode {
         tel.addData("intakePower", mechanisms.getIntakePower());
         tel.addData("transferPower", mechanisms.getTransferPower());
         tel.addData("transferVelocity", mechanisms.getTransferVelocity());
+        tel.addData("ForwardPower", -gamepad1.left_stick_y);
+        tel.addData("StrafeRightPower", gamepad1.left_stick_x);
+        tel.addData("RotationPower", gamepad1.right_stick_x);
 //        countPollen(list);
         tel.update();
     }
