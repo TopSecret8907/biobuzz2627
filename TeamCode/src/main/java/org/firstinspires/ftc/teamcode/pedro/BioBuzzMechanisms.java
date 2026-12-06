@@ -1,10 +1,14 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 public final class BioBuzzMechanisms {
     public static final int LAUNCH_VELOCITY = 1200;
@@ -13,9 +17,11 @@ public final class BioBuzzMechanisms {
     private final Servo gate;
     private final Servo flowerWedge;
     private final DcMotorEx flywheel1;
-    private final DcMotorEx flywheel2;
+    private final DcMotor flywheel2;
     private final DcMotor intake;
-    private final DcMotor transfer;
+    private final DcMotorEx transfer;
+    private final VoltageSensor voltageSensor;
+    private final AnalogInput currentAmps;
 
     public BioBuzzMechanisms(HardwareMap hardwareMap) {
         gate = hardwareMap.get(Servo.class, "gate");
@@ -23,7 +29,9 @@ public final class BioBuzzMechanisms {
         flywheel1 = hardwareMap.get(DcMotorEx.class, "flywheel1");
         flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
         intake = hardwareMap.get(DcMotor.class, "intake");
-        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        currentAmps = hardwareMap.get(AnalogInput.class, "current");
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
 
     public void initialize() {
@@ -93,4 +101,14 @@ public final class BioBuzzMechanisms {
     public double getFlywheelPower() {
         return flywheel1.getPower();
     }
+
+    public double getCurrentVoltage() {return voltageSensor.getVoltage();}
+
+    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
+
+    public double getIntakePower() {return intake.getPower();}
+
+    public double getTransferPower() {return transfer.getPower();}
+
+    public double getTransferVelocity() {return transfer.getVelocity();}
 }
