@@ -13,10 +13,14 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
+import java.util.Objects;
 
 // Once we can see the aprilTag, the turret will start moving and the flywheel will speed up or slow down.
 // Range and Elevation will be used to tell the speed of the flywheel.
 // Bearing will be used to rotate the turret until it's lined up.
+
+// "RED AUDIENCE" & "BLUE SCORING"
+// -7 < Roll < -5
 
 @TeleOp
 public class AprilTagTesting extends LinearOpMode {
@@ -65,9 +69,25 @@ public class AprilTagTesting extends LinearOpMode {
                 AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
                 telemetry.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
                 telemetry.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
-                telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-                telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-                telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)",
+                        detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+                telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)",
+                        detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+                telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)",
+                        detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+                if (Objects.equals(clusterDet.metadata.name, "RED AUDIENCE") &&
+                        -7 < detection.ftcPose.roll && detection.ftcPose.roll < -5) {
+                    telemetry.addLine("Red Audience is Up and Visible");
+                } else {
+                    telemetry.addLine("Red Audience is Down or Not Visible");
+                }
+                if (Objects.equals(clusterDet.metadata.name, "BLUE SCORING") &&
+                        -7 < detection.ftcPose.roll && detection.ftcPose.roll < -5) {
+                    telemetry.addLine("Blue Scoring is Up and Visible");
+                } else {
+                    telemetry.addLine("Blue Scoring is Down or Not Visible");
+                }
+
             }
         }
         telemetry.addLine("\nkey:\nXYZ = X (Right), Y (Forward), Z (Up) dist.");
