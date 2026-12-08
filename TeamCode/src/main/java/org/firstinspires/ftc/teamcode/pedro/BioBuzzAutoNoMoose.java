@@ -26,14 +26,10 @@ import java.util.concurrent.TimeUnit;
 public abstract class BioBuzzAutoNoMoose extends OpMode {
     private static final boolean DRIVE_ONLY = false;
     static final double FIELD_SIZE_INCHES = 144.0;
-    private static final double PARKING_TIMEOUT_SECONDS = 14.0;
     private static final double AUTO_STOP_SECONDS = 29.5;
     private static final double FLYWHEEL_TOLERANCE = 18;
     private static final String WEBCAM_NAME = "Webcam 1";
     private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
-
-    // Timed feed for four preloads. Tune on the robot with a full load.
-    private static final double FEED_SECONDS = 8.0;
 
     protected enum Alliance {
         RED, BLUE;
@@ -62,15 +58,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     protected enum HiveSide {AUDIENCE, SCORING}
 
     private enum State {
-        READY(0), APPROACH(0), WAITING_TO_LAUNCH(0),
-        FEEDING(FEED_SECONDS), PARKING(PARKING_TIMEOUT_SECONDS),
-        COMPLETE(0), PATH_TIMED_OUT(0), AUTO_TIMED_OUT(0);
-
-        final double durationLimit;
-
-        State(double durationLimit) {
-            this.durationLimit = durationLimit;
-        }
+        READY, APPROACH, WAITING_TO_LAUNCH, FEEDING, PARKING, COMPLETE, AUTO_TIMED_OUT;
 
         boolean isBeforeParking() {
             return this == APPROACH || this == WAITING_TO_LAUNCH || this == FEEDING;
@@ -174,8 +162,8 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         double autoSeconds = autoTimer.seconds();
         // Stop outputs before the 30-second AUTO ends, including if a stage runs late.
         if (autoSeconds >= AUTO_STOP_SECONDS) {
-            if (state != State.COMPLETE && state != State.PATH_TIMED_OUT && state != State.AUTO_TIMED_OUT) {
-                finish(State.AUTO_TIMED_OUT, "29.5 s Auto cutoff");
+            if (state != State.COMPLETE && state != State.AUTO_TIMED_OUT) {
+                finish(State.AUTO_TIMED_OUT, "Auto time limit reached");
             }
             reportTelemetry();
             return;
@@ -185,11 +173,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         updateHiveDetection();
 
         if (state.isBeforeParking() && autoSeconds >= route.parkingDeadlineSeconds) {
-            String reason = "Parking deadline reached";
-            if (!DRIVE_ONLY) {
-                reason += state == State.FEEDING ? ", feeding stopped" : ", launch skipped";
-            }
-            parkFromCurrentPose(reason);
+            parkFromCurrentPose("Parking deadline reached, launch window ended");
             reportTelemetry();
             return;
         }
@@ -213,32 +197,26 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                 break;
 
             case WAITING_TO_LAUNCH:
-                if (hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
-                        - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE) {
+            case FEEDING:
+                boolean readyToFeed = hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
+                        - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE;
+                if (readyToFeed && state == State.WAITING_TO_LAUNCH) {
                     mechanisms.startFeedingLauncher();
                     enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
-                }
-                break;
-
-            case FEEDING:
-                if (stateTimer.seconds() >= FEED_SECONDS) {
-                    parkFromCurrentPose("Feed timer complete");
-                } else if (!hiveIsUp()) {
-                    parkFromCurrentPose("Upright Hive no longer confirmed, feeding stopped");
+                } else if (!readyToFeed && state == State.FEEDING) {
+                    mechanisms.stopFeedingLauncher();
+                    enter(State.WAITING_TO_LAUNCH, "Feeding paused, waiting for upright Hive and flywheel speed");
                 }
                 break;
 
             case PARKING:
                 if (!follower.isBusy()) {
                     finish(State.COMPLETE, "Parking path complete");
-                } else if (stateTimer.seconds() >= PARKING_TIMEOUT_SECONDS) {
-                    finish(State.PATH_TIMED_OUT, "Parking path timed out");
                 }
                 break;
 
             case READY:
             case COMPLETE:
-            case PATH_TIMED_OUT:
             case AUTO_TIMED_OUT:
                 break;
         }
@@ -349,8 +327,8 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         tel.addData("State", state);
         tel.addData(DRIVE_ONLY ? "Drive test status" : "Auto status", stateReason);
         tel.addData("Follower", "%s (busy: %b)", follower.mode(), follower.isBusy());
-        if (state.durationLimit > 0) {
-            tel.addData("Stage time (s)", "%.1f / %.1f", stateTimer.seconds(), state.durationLimit);
+        if (state != State.READY) {
+            tel.addData("Stage time (s)", "%.1f", stateTimer.seconds());
         }
         if (follower.following()) {
             tel.addData("Path progress", "%.0f%%, segment %d",
@@ -360,7 +338,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                 launchPose.x(), launchPose.y(), Math.toDegrees(launchPose.heading()));
         tel.addData("Park target (in)", "%.1f, %.1f", parkPose.x(), parkPose.y());
         double elapsed = state == State.READY ? 0 : autoTimer.seconds();
-        tel.addData("AUTO seconds remaining", "%.1f", Math.max(0, 30.0 - elapsed));
+        tel.addData("AUTO seconds remaining", "%.1f", Math.max(0, AUTO_STOP_SECONDS - elapsed));
         if (state.isBeforeParking()) {
             tel.addData("Seconds until parking deadline", "%.1f", Math.max(0, route.parkingDeadlineSeconds - elapsed));
         }
