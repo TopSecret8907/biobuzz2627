@@ -21,7 +21,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
@@ -294,25 +293,9 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
     private boolean hiveIsUp() {
         // With the camera upright, an upside-down cluster can be seen on the lowered cell.
-        if (alliance.name().equals(Alliance.RED.name())) {
-            if (route.name().equals(StartPosition.FAR.name())) {
-                return hiveDetection != null && hiveDetection.ftcPose.roll < -5 && hiveDetection.ftcPose.roll > -7
-                        && Objects.equals(hiveDetection.metadata.name, "RED AUDIENCE");
-            } else {
-                return hiveDetection != null && hiveDetection.ftcPose.roll < -5 && hiveDetection.ftcPose.roll > -7
-                        && Objects.equals(hiveDetection.metadata.name, "RED SCORING");
-            }
-        } else if (alliance.name().equals(Alliance.BLUE.name())) {
-            if (route.name().equals(StartPosition.FAR.name())) {
-                return hiveDetection != null && hiveDetection.ftcPose.roll < -5 && hiveDetection.ftcPose.roll > -7
-                        && Objects.equals(hiveDetection.metadata.name, "BLUE SCORING");
-            } else {
-                return hiveDetection != null && hiveDetection.ftcPose.roll < -5 && hiveDetection.ftcPose.roll > -7
-                        && Objects.equals(hiveDetection.metadata.name, "BLUE AUDIENCE");
-            }
-        } else {
-            return false;
-        }
+        return hiveDetection != null
+                && hiveDetection.ftcPose.roll > -7 && hiveDetection.ftcPose.roll < -5
+                && hiveClusterName.equals(hiveDetection.metadata.name);
     }
 
     private void enter(State nextState, String reason) {
