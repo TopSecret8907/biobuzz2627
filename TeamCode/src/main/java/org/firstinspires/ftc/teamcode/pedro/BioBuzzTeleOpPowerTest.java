@@ -139,8 +139,8 @@ public class BioBuzzTeleOpPowerTest extends LinearOpMode {
 
 //    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
     private void updateTelemetry(BioBuzzMechanisms mechanisms) {
-        tel.addData("Current Current", mechanisms.getCurrentCurrent());
-        tel.addData("Current Voltage", mechanisms.getCurrentVoltage());
+//        tel.addData("Current Current", mechanisms.getCurrentCurrent());
+//        tel.addData("Current Voltage", mechanisms.getCurrentVoltage());
         tel.addData("flywheelVelocity", mechanisms.getFlywheelVelocity());
         tel.addData("flywheelPower", mechanisms.getFlywheelPower());
         tel.addData("intakePower", mechanisms.getIntakePower());

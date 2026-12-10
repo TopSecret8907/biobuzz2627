@@ -20,8 +20,8 @@ public final class BioBuzzMechanisms {
     private final DcMotor flywheel2;
     private final DcMotor intake;
     private final DcMotorEx transfer;
-    private final VoltageSensor voltageSensor;
-    private final AnalogInput currentAmps;
+//    private final VoltageSensor voltageSensor;
+//    private final AnalogInput currentAmps;
 
     public BioBuzzMechanisms(HardwareMap hardwareMap) {
         gate = hardwareMap.get(Servo.class, "gate");
@@ -30,8 +30,8 @@ public final class BioBuzzMechanisms {
         flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        currentAmps = hardwareMap.get(AnalogInput.class, "current");
-        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+//        currentAmps = hardwareMap.get(AnalogInput.class, "current");
+//        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
 
     public void initialize() {
@@ -102,9 +102,9 @@ public final class BioBuzzMechanisms {
         return flywheel1.getPower();
     }
 
-    public double getCurrentVoltage() {return voltageSensor.getVoltage();}
+//    public double getCurrentVoltage() {return voltageSensor.getVoltage();}
 
-    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
+//    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
 
     public double getIntakePower() {return intake.getPower();}
 
