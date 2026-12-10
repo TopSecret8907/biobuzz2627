@@ -21,6 +21,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
@@ -87,6 +88,10 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     private AprilTagProcessor aprilTag;
     private AprilTagClusterDetection hiveDetection;
     private long launchCheckStartedNanos;
+
+    private double approachTime = -1;
+    private double launchTime = -1;
+    private double parkingTime = -1;
 
     MultipleTelemetry tel;
 
@@ -191,6 +196,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                         launchCheckStartedNanos = System.nanoTime();
                         hiveDetection = null;
                         mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
+                        approachTime = autoTimer.milliseconds();
                         enter(State.WAITING_TO_LAUNCH, "Waiting for upright Hive and flywheel speed");
                     }
                 }
@@ -211,6 +217,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
             case PARKING:
                 if (!follower.isBusy()) {
+                    parkingTime = autoTimer.milliseconds();
                     finish(State.COMPLETE, "Parking path complete");
                 }
                 break;
@@ -295,6 +302,10 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             finish(State.COMPLETE, "Already at park");
             return;
         }
+        if (Objects.equals(reason, "Parking deadline reached, launch window ended")
+                && (state == State.WAITING_TO_LAUNCH || state == State.FEEDING)) {
+            launchTime = autoTimer.milliseconds();
+        }
 
         stopDrive();
         stopLauncher();
@@ -321,6 +332,10 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     }
 
     private void reportTelemetry() {
+        if (approachTime != -1) {tel.addData("Approach Time: ", approachTime);}
+        if (launchTime != -1) {tel.addData("Launch Time: ", launchTime);}
+        if (parkingTime != -1) {tel.addData("Parking Time: ", parkingTime);}
+
         tel.addData("Alliance", alliance);
         tel.addData("Start relative to parking", route);
         tel.addData("Hive target", hiveClusterName);
