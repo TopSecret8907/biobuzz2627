@@ -201,6 +201,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
 //    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
     private void updateTelemetry(BioBuzzMechanisms mechanisms) {
         Pose pose = follower.pose();
+        telemetry.addLine("Pinpoint");
         telemetry.addData("X (in)", pose.x());
         telemetry.addData("Y (in)", pose.y());
         telemetry.addData("Heading (deg)", Math.toDegrees(pose.heading()));
@@ -212,3 +213,4 @@ public class BioBuzzTeleOp extends LinearOpMode {
         telemetry.update();
     }
 }
+// pregnant man emoji --> 🫃
