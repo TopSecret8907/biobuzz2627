@@ -25,7 +25,7 @@ public class BioBuzzTeleOpFaceHiveButtonTest extends LinearOpMode {
     private static final double INTERMEDIATE_VELOCITY_FRACTION = 0.8;
     private static final String WEBCAM_NAME = "Webcam 1";
     private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
-    private static final double BEARING_ERROR = 5;
+    private static final double BEARING_ERROR = 2;
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
     private AprilTagClusterDetection hiveDetection;
