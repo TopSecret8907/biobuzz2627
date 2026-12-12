@@ -21,7 +21,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
@@ -89,9 +88,9 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     private AprilTagClusterDetection hiveDetection;
     private long launchCheckStartedNanos;
 
-    private double approachTime = -1;
-    private double launchTime = -1;
-    private double parkingTime = -1;
+    private double approachSeconds = -1;
+    private double launchSeconds = -1;
+    private double parkingSeconds = -1;
 
     MultipleTelemetry tel;
 
@@ -119,6 +118,9 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     @Override
     public void init() {
         state = State.READY;
+        approachSeconds = -1;
+        launchSeconds = -1;
+        parkingSeconds = -1;
         stateReason = "Waiting for START";
         launchResult = null;
         hiveDetection = null;
@@ -196,7 +198,6 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                         launchCheckStartedNanos = System.nanoTime();
                         hiveDetection = null;
                         mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
-                        approachTime = autoTimer.milliseconds();
                         enter(State.WAITING_TO_LAUNCH, "Waiting for upright Hive and flywheel speed");
                     }
                 }
@@ -217,7 +218,6 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
             case PARKING:
                 if (!follower.isBusy()) {
-                    parkingTime = autoTimer.milliseconds();
                     finish(State.COMPLETE, "Parking path complete");
                 }
                 break;
@@ -284,9 +284,24 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     }
 
     private void enter(State nextState, String reason) {
+        double elapsedSeconds = stateTimer.seconds();
+        switch (state) {
+            case APPROACH:
+                approachSeconds = elapsedSeconds;
+                break;
+            case WAITING_TO_LAUNCH:
+            case FEEDING:
+                // Accumulate across every feeding pause and resume.
+                launchSeconds = Math.max(0, launchSeconds) + elapsedSeconds;
+                break;
+            case PARKING:
+                parkingSeconds = elapsedSeconds;
+                break;
+        }
+
         Pose pose = follower.pose();
         tel.log().add("%.1fs %s -> %s (%.1fs): %s @ %.1f, %.1f, %.0f deg",
-                autoTimer.seconds(), state, nextState, state == State.READY ? 0 : stateTimer.seconds(),
+                autoTimer.seconds(), state, nextState, state == State.READY ? 0 : elapsedSeconds,
                 reason, pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         state = nextState;
         stateReason = reason;
@@ -302,11 +317,6 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             finish(State.COMPLETE, "Already at park");
             return;
         }
-        if (Objects.equals(reason, "Parking deadline reached, launch window ended")
-                && (state == State.WAITING_TO_LAUNCH || state == State.FEEDING)) {
-            launchTime = autoTimer.milliseconds();
-        }
-
         stopDrive();
         stopLauncher();
         Path parkingPath = buildParkingPath(currentPose);
@@ -332,9 +342,15 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     }
 
     private void reportTelemetry() {
-        if (approachTime != -1) {tel.addData("Approach Time: ", approachTime);}
-        if (launchTime != -1) {tel.addData("Launch Time: ", launchTime);}
-        if (parkingTime != -1) {tel.addData("Parking Time: ", parkingTime);}
+        if (approachSeconds >= 0) {
+            tel.addData("Approach time (s)", "%.2f", approachSeconds);
+        }
+        if (launchSeconds >= 0) {
+            tel.addData("Launch window time (s)", "%.2f", launchSeconds);
+        }
+        if (parkingSeconds >= 0) {
+            tel.addData("Parking time (s)", "%.2f", parkingSeconds);
+        }
 
         tel.addData("Alliance", alliance);
         tel.addData("Start relative to parking", route);
