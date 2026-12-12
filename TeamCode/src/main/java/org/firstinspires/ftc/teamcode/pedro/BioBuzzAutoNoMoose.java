@@ -126,7 +126,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         hiveDetection = null;
         FtcDashboard dashboard = FtcDashboard.getInstance();
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
-        tel.log().setCapacity(30);
+        tel.log().setCapacity(100);
         approachPath = buildApproachPath();
         fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, buildParkingPath(launchPose), parkingControlPoint());
         follower = BiobuzzConstants.create(hardwareMap);
@@ -207,10 +207,12 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             case FEEDING:
                 boolean readyToFeed = hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
                         - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE;
-                if (readyToFeed && state == State.WAITING_TO_LAUNCH) {
+                //if (readyToFeed && state == State.WAITING_TO_LAUNCH) {
+                if (readyToFeed) {
                     mechanisms.startFeedingLauncher();
-                    enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
-                } else if (!readyToFeed && state == State.FEEDING) {
+                   enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
+                //} else if (!readyToFeed && state == State.FEEDING) {
+                } else {
                     mechanisms.stopFeedingLauncher();
                     enter(State.WAITING_TO_LAUNCH, "Feeding paused, waiting for upright Hive and flywheel speed");
                 }
