@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -31,6 +34,9 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private AprilTagClusterDetection hiveDetection;
     private long launchCheckStartedNanos;
     private final String hiveClusterName = "RED AUDIENCE";
+    private GoBildaPinpointDriver driveTestPinpoint;
+    private Follower follower;
+
 
     @Override
     public void runOpMode() {
@@ -50,6 +56,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
         ElapsedTime flywheelTimer = new ElapsedTime();
         flywheelTimer.reset();
         mechanisms.initialize();
+        follower = BiobuzzConstants.create(hardwareMap);
+        follower.setPose(Pose.zero());
 
         waitForStart();
 
@@ -192,6 +200,10 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
 //    private void updateTelemetry(BioBuzzMechanisms mechanisms, List<Boolean> list) {
     private void updateTelemetry(BioBuzzMechanisms mechanisms) {
+        Pose pose = follower.pose();
+        telemetry.addData("X (in)", pose.x());
+        telemetry.addData("Y (in)", pose.y());
+        telemetry.addData("Heading (deg)", Math.toDegrees(pose.heading()));
         telemetry.addLine("Motors");
         telemetry.addData("flywheelVelocity", mechanisms.getFlywheelVelocity());
         telemetry.addData("targetVelocity", BioBuzzMechanisms.LAUNCH_VELOCITY);
