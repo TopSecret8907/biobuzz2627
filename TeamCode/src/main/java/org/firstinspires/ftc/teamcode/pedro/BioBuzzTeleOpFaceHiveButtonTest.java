@@ -116,14 +116,16 @@ public class BioBuzzTeleOpFaceHiveButtonTest extends LinearOpMode {
 
         if (gamepad1.leftBumperWasPressed()) {
             updateHiveDetection();
-            if (hiveDetection.ftcPose.bearing < 0) {
-                drive.drive(0, 0, 0.8, false);
-                while (hiveDetection.ftcPose.bearing < -BEARING_ERROR && opModeIsActive()) {}
-                drive.drive(0, 0, 0, false);
-            } else if (hiveDetection.ftcPose.bearing != 0) {
-                drive.drive(0, 0, -0.8, false);
-                while (hiveDetection.ftcPose.bearing > BEARING_ERROR && opModeIsActive()) {}
-                drive.drive(0, 0, 0, false);
+            if (hiveDetection != null) {
+                if (hiveDetection.ftcPose.bearing < 0) {
+                    drive.drive(0, 0, 0.8, false);
+                    while (hiveDetection.ftcPose.bearing < -BEARING_ERROR && opModeIsActive()) {}
+                    drive.drive(0, 0, 0, false);
+                } else if (hiveDetection.ftcPose.bearing != 0) {
+                    drive.drive(0, 0, -0.8, false);
+                    while (hiveDetection.ftcPose.bearing > BEARING_ERROR && opModeIsActive()) {}
+                    drive.drive(0, 0, 0, false);
+                }
             }
         }
     }
