@@ -204,17 +204,19 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                 break;
 
             case WAITING_TO_LAUNCH:
-            case FEEDING:
                 boolean readyToFeed = hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
                         - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE;
-                //if (readyToFeed && state == State.WAITING_TO_LAUNCH) {
                 if (readyToFeed) {
                     mechanisms.startFeedingLauncher();
-                   enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
-                //} else if (!readyToFeed && state == State.FEEDING) {
-                } else {
+                    enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
+                }
+                break;
+
+            case FEEDING:
+                // Match the earlier launch behavior: allow speed to recover under ball load.
+                if (!hiveIsUp()) {
                     mechanisms.stopFeedingLauncher();
-                    enter(State.WAITING_TO_LAUNCH, "Feeding paused, waiting for upright Hive and flywheel speed");
+                    enter(State.WAITING_TO_LAUNCH, "Feeding paused, upright Hive no longer confirmed");
                 }
                 break;
 
@@ -377,9 +379,12 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         }
         if (!DRIVE_ONLY) {
             tel.addData("Hive camera", visionPortal == null ? "Webcam unavailable" : visionPortal.getCameraState());
+            tel.addData("Fresh target Hive detected", hiveDetection != null);
             tel.addData("Hive upright", hiveIsUp());
             if (hiveDetection != null) {
-                tel.addData("Hive roll (deg)", "%.1f", hiveDetection.ftcPose.roll);
+                tel.addData("Hive roll (deg)", "%.2f", hiveDetection.ftcPose.roll);
+                tel.addData("Hive frame age (ms)", "%.0f",
+                        (System.nanoTime() - hiveDetection.frameAcquisitionNanoTime) / 1_000_000.0);
             }
             if (launchResult != null) {
                 tel.addData("Launch result", launchResult);
@@ -405,8 +410,22 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         if (state == State.WAITING_TO_LAUNCH || state == State.FEEDING) {
             tel.addData("Flywheel target", "%d +/- %.0f",
                     BioBuzzMechanisms.LAUNCH_VELOCITY, FLYWHEEL_TOLERANCE);
+            boolean flywheelReady = Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
+                    - flywheelVelocity) <= FLYWHEEL_TOLERANCE;
+            tel.addData("Flywheel within launch tolerance", flywheelReady);
             tel.addData("Flywheel speed error (ticks/s)", "%.0f",
                     Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY - flywheelVelocity));
+            if (state == State.WAITING_TO_LAUNCH) {
+                if (hiveDetection == null) {
+                    tel.addData("Launch blocked by", "No fresh detection of " + hiveClusterName);
+                } else if (!hiveIsUp()) {
+                    tel.addData("Launch blocked by", "Hive roll must be strictly between -7 and -5 degrees");
+                } else if (!flywheelReady) {
+                    tel.addData("Launch blocked by", "Flywheel outside launch tolerance");
+                } else {
+                    tel.addData("Launch blocked by", "Ready; checking on next loop");
+                }
+            }
         }
 
         tel.update();
