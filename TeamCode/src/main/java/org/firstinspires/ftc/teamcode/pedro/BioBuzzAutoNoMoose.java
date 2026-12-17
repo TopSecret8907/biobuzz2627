@@ -46,7 +46,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
     protected enum StartPosition {
         // Seconds reserved for the parking path.
-        NEAR(5.0), FAR(10.0);
+        NEAR(3.0), FAR(7.0);
 
         final double parkingDeadlineSeconds;
 
@@ -283,7 +283,8 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     private boolean hiveIsUp() {
         // With the camera upright, an upside-down cluster can be seen on the lowered cell.
         return hiveDetection != null
-                && hiveDetection.ftcPose.roll > -7 && hiveDetection.ftcPose.roll < -5
+                //&& hiveDetection.ftcPose.roll > -7 && hiveDetection.ftcPose.roll < -5
+                && hiveDetection.ftcPose.roll > -3.5 && hiveDetection.ftcPose.roll < -2.0
                 && hiveClusterName.equals(hiveDetection.metadata.name);
     }
 
