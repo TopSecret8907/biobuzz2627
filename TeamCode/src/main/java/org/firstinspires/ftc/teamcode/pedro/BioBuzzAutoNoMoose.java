@@ -357,6 +357,9 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             tel.addData("Parking time (s)", "%.2f", parkingSeconds);
         }
 
+        tel.addData("Color", mechanisms.getColor());
+        // coming to 60 when ball is there
+
         tel.addData("Alliance", alliance);
         tel.addData("Start relative to parking", route);
         tel.addData("Hive target", hiveClusterName);

@@ -1,9 +1,15 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import android.graphics.Color;
+
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.I2cDevice;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -22,6 +28,7 @@ public final class BioBuzzMechanisms {
     private final DcMotorEx transfer;
 //    private final VoltageSensor voltageSensor;
 //    private final AnalogInput currentAmps;
+    private final NormalizedColorSensor colorSensor;
 
     public BioBuzzMechanisms(HardwareMap hardwareMap) {
         gate = hardwareMap.get(Servo.class, "gate");
@@ -30,6 +37,8 @@ public final class BioBuzzMechanisms {
         flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        colorSensor = hardwareMap.get(NormalizedColorSensor.class, "color");
+
 //        currentAmps = hardwareMap.get(AnalogInput.class, "current");
 //        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
@@ -43,6 +52,7 @@ public final class BioBuzzMechanisms {
         flywheel2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flywheel1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(200, 0, 0, 12.6));
+
     }
 
     public void configureForAutonomous() {
@@ -111,4 +121,11 @@ public final class BioBuzzMechanisms {
     public double getTransferPower() {return transfer.getPower();}
 
     public double getTransferVelocity() {return transfer.getVelocity();}
+
+    public float getColor() {
+        NormalizedRGBA rgba = colorSensor.getNormalizedColors();
+        float[] hsv = new float[3];
+        Color.RGBToHSV((int)(rgba.red * 255), (int)(rgba.green * 255), (int)(rgba.blue * 255), hsv);
+        return hsv[0];
+    }
 }
