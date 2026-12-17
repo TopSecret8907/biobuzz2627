@@ -83,7 +83,7 @@ public final class BioBuzzMechanisms {
     }
 
     public void setFlowerWedgeLowered(boolean lowered) {
-        flowerWedge.setPosition(lowered ? 0.55*4 : 0);
+        flowerWedge.setPosition(lowered ? 0.50 : 0);
     }
 
     public void setFlywheelVelocity(double ticksPerSecond) {
