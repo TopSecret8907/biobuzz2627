@@ -15,8 +15,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** Uses the existing Auto's cluster filter, freshness limit, and upright roll range. */
+/** Tracks the target Hive and checks whether it is upright. */
 final class BioBuzzHiveVision implements AutoCloseable {
+    static final double UPRIGHT_ROLL_MIN_DEGREES = -3.5;
+    static final double UPRIGHT_ROLL_MAX_DEGREES = -2.0;
     private static final long MAX_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
     private final String target;
     private VisionPortal portal;
@@ -37,7 +39,7 @@ final class BioBuzzHiveVision implements AutoCloseable {
                 portal = new VisionPortal.Builder().setCamera(webcam).addProcessor(processor).build();
             }
         } catch (RuntimeException e) {
-            RobotLog.ee("BioBuzzFlowerCycle", e, "Could not start the Hive webcam");
+            RobotLog.ee("BioBuzzAuto", e, "Could not start the Hive webcam");
         }
     }
 
@@ -76,7 +78,16 @@ final class BioBuzzHiveVision implements AutoCloseable {
     }
 
     boolean isUp() {
-        return detection != null && detection.ftcPose.roll > -7 && detection.ftcPose.roll < -5;
+        return hasDetection() && getRollDegrees() > UPRIGHT_ROLL_MIN_DEGREES
+                && getRollDegrees() < UPRIGHT_ROLL_MAX_DEGREES;
+    }
+
+    double getRollDegrees() {
+        return detection.ftcPose.roll;
+    }
+
+    double getFrameAgeMillis() {
+        return (System.nanoTime() - detection.frameAcquisitionNanoTime) / 1_000_000.0;
     }
 
     boolean isUnavailable() {

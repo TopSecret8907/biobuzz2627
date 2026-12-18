@@ -9,27 +9,12 @@ import com.pedropathing.utils.Angle;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.RobotLog;
-
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
     private static final boolean DRIVE_ONLY = false;
     static final double FIELD_SIZE_INCHES = 144.0;
-    private static final double AUTO_STOP_SECONDS = 29.5;
+    protected static final double AUTO_STOP_SECONDS = 29.5;
     private static final double FLYWHEEL_TOLERANCE = 18;
-    private static final String WEBCAM_NAME = "Webcam 1";
-    private static final long MAX_HIVE_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
 
     protected enum Alliance {
         RED, BLUE;
@@ -65,28 +50,25 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         }
     }
 
-    private final ElapsedTime autoTimer = new ElapsedTime();
+    protected final ElapsedTime autoTimer = new ElapsedTime();
     private final ElapsedTime stateTimer = new ElapsedTime();
-    private final Alliance alliance;
-    private final StartPosition route;
+    protected final Alliance alliance;
+    protected final StartPosition route;
     protected final Pose startPose;
     protected final Pose launchPose;
     protected final Pose parkPose;
-    private final String hiveClusterName;
+    protected final String hiveClusterName;
     private State state = State.READY;
     private String stateReason;
     private String launchResult;
-    private Follower follower;
-    private BioBuzzMechanisms mechanisms;
+    protected Follower follower;
+    protected BioBuzzMechanisms mechanisms;
+    BioBuzzAutoFieldView fieldView;
+    BioBuzzHiveVision hive;
     private Path approachPath;
-    private BioBuzzAutoFieldView fieldView;
     private GoBildaPinpointDriver driveTestPinpoint;
     private int initialXPodTicks;
     private int initialYPodTicks;
-    private VisionPortal visionPortal;
-    private AprilTagProcessor aprilTag;
-    private AprilTagClusterDetection hiveDetection;
-    private long launchCheckStartedNanos;
 
     private double approachSeconds = -1;
     private double launchSeconds = -1;
@@ -123,15 +105,19 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         parkingSeconds = -1;
         stateReason = "Waiting for START";
         launchResult = null;
-        hiveDetection = null;
+        initializeAuto(100, DRIVE_ONLY);
+        reportTelemetry();
+    }
+
+    protected final void initializeAuto(int logCapacity, boolean driveOnly) {
         FtcDashboard dashboard = FtcDashboard.getInstance();
         tel = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
-        tel.log().setCapacity(100);
+        tel.log().setCapacity(logCapacity);
         approachPath = buildApproachPath();
         fieldView = new BioBuzzAutoFieldView(dashboard, approachPath, buildParkingPath(launchPose), parkingControlPoint());
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(startPose);
-        if (DRIVE_ONLY) {
+        if (driveOnly) {
             driveTestPinpoint = hardwareMap.get(GoBildaPinpointDriver.class, BiobuzzConstants.pinpointConfig.name.get());
             driveTestPinpoint.update();
             initialXPodTicks = driveTestPinpoint.getEncoderX();
@@ -140,28 +126,29 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         mechanisms = new BioBuzzMechanisms(hardwareMap);
         mechanisms.initialize();
         mechanisms.configureForAutonomous();
-        stopLauncher();
-        mechanisms.stopIntake();
-        if (!DRIVE_ONLY) {
-            initHiveVision();
+        stopMechanisms();
+        if (!driveOnly) {
+            hive = new BioBuzzHiveVision(hardwareMap, hiveClusterName);
         }
         fieldView.show(startPose);
-        reportTelemetry();
     }
 
     @Override
     public void init_loop() {
-        follower.update();
-        updateHiveDetection();
+        updateDriveAndVision();
         reportTelemetry();
     }
 
     @Override
     public void start() {
+        startApproach();
+        enter(State.APPROACH, "Start pressed");
+    }
+
+    protected final void startApproach() {
         autoTimer.reset();
         follower.setPose(startPose);
         follower.follow(approachPath);
-        enter(State.APPROACH, "Start pressed");
     }
 
     @Override
@@ -176,8 +163,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             return;
         }
 
-        follower.update();
-        updateHiveDetection();
+        updateDriveAndVision();
 
         if (state.isBeforeParking() && autoSeconds >= route.parkingDeadlineSeconds) {
             parkFromCurrentPose("Parking deadline reached, launch window ended");
@@ -190,13 +176,11 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                 if (!follower.isBusy()) {
                     if (DRIVE_ONLY) {
                         parkFromCurrentPose("Approach complete, parking");
-                    } else if (visionPortal == null
-                            || visionPortal.getCameraState() == VisionPortal.CameraState.ERROR) {
+                    } else if (hive.isUnavailable()) {
                         parkFromCurrentPose("Webcam unavailable, launch skipped");
                     } else {
                         stopDrive();
-                        launchCheckStartedNanos = System.nanoTime();
-                        hiveDetection = null;
+                        hive.reset();
                         mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
                         enter(State.WAITING_TO_LAUNCH, "Waiting for upright Hive and flywheel speed");
                     }
@@ -204,8 +188,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
                 break;
 
             case WAITING_TO_LAUNCH:
-                boolean readyToFeed = hiveIsUp() && Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
-                        - mechanisms.getFlywheelVelocity()) <= FLYWHEEL_TOLERANCE;
+                boolean readyToFeed = hive.isUp() && flywheelIsReady(mechanisms.getFlywheelVelocity());
                 if (readyToFeed) {
                     mechanisms.startFeedingLauncher();
                     enter(State.FEEDING, "Upright Hive confirmed and flywheel ready");
@@ -214,7 +197,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
 
             case FEEDING:
                 // Match the earlier launch behavior: allow speed to recover under ball load.
-                if (!hiveIsUp()) {
+                if (!hive.isUp()) {
                     mechanisms.stopFeedingLauncher();
                     enter(State.WAITING_TO_LAUNCH, "Feeding paused, upright Hive no longer confirmed");
                 }
@@ -235,57 +218,15 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         reportTelemetry();
     }
 
-    private void initHiveVision() {
-        try {
-            WebcamName webcam = hardwareMap.tryGet(WebcamName.class, WEBCAM_NAME);
-            if (webcam != null) {
-                launchCheckStartedNanos = System.nanoTime();
-                aprilTag = new AprilTagProcessor.Builder()
-                        .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
-                        .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-                        .build();
-                visionPortal = new VisionPortal.Builder()
-                        .setCamera(webcam)
-                        .addProcessor(aprilTag)
-                        .build();
-            }
-        } catch (RuntimeException e) {
-            RobotLog.ee("BioBuzzAuto", e, "Could not start the Hive webcam");
+    protected final void updateDriveAndVision() {
+        follower.update();
+        if (hive != null) {
+            hive.update();
         }
     }
 
-    private void updateHiveDetection() {
-        if (visionPortal == null || visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
-            hiveDetection = null;
-            return;
-        }
-
-        List<AprilTagDetection> detections = aprilTag.getFreshDetections();
-        if (detections != null) {
-            hiveDetection = null;
-            for (AprilTagDetection detection : detections) {
-                if (detection instanceof AprilTagClusterDetection && detection.ftcPose != null
-                        && detection.frameAcquisitionNanoTime >= launchCheckStartedNanos) {
-                    AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
-                    if (hiveClusterName.equals(cluster.metadata.name)) {
-                        hiveDetection = cluster;
-                        break;
-                    }
-                }
-            }
-        }
-        if (hiveDetection != null
-                && System.nanoTime() - hiveDetection.frameAcquisitionNanoTime > MAX_HIVE_FRAME_AGE_NANOS) {
-            hiveDetection = null;
-        }
-    }
-
-    private boolean hiveIsUp() {
-        // With the camera upright, an upside-down cluster can be seen on the lowered cell.
-        return hiveDetection != null
-                //&& hiveDetection.ftcPose.roll > -7 && hiveDetection.ftcPose.roll < -5
-                && hiveDetection.ftcPose.roll > -3.5 && hiveDetection.ftcPose.roll < -2.0
-                && hiveClusterName.equals(hiveDetection.metadata.name);
+    protected static boolean flywheelIsReady(double velocity) {
+        return Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY - velocity) <= FLYWHEEL_TOLERANCE;
     }
 
     private void enter(State nextState, String reason) {
@@ -336,7 +277,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         enter(result, reason);
     }
 
-    private void stopDrive() {
+    protected final void stopDrive() {
         follower.stop();
         follower.drivetrain.stop();
     }
@@ -344,6 +285,21 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
     private void stopLauncher() {
         mechanisms.stopFeedingLauncher();
         mechanisms.stopFlywheel();
+    }
+
+    protected void stopMechanisms() {
+        stopLauncher();
+        mechanisms.stopIntake();
+    }
+
+    protected final void addHiveTelemetry() {
+        tel.addData("Hive camera", hive.getStatus());
+        tel.addData("Fresh target Hive detected", hive.hasDetection());
+        tel.addData("Hive upright", hive.isUp());
+        if (hive.hasDetection()) {
+            tel.addData("Hive roll (deg)", "%.2f", hive.getRollDegrees());
+            tel.addData("Hive frame age (ms)", "%.0f", hive.getFrameAgeMillis());
+        }
     }
 
     private void reportTelemetry() {
@@ -382,14 +338,7 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             tel.addData("Seconds until parking deadline", "%.1f", Math.max(0, route.parkingDeadlineSeconds - elapsed));
         }
         if (!DRIVE_ONLY) {
-            tel.addData("Hive camera", visionPortal == null ? "Webcam unavailable" : visionPortal.getCameraState());
-            tel.addData("Fresh target Hive detected", hiveDetection != null);
-            tel.addData("Hive upright", hiveIsUp());
-            if (hiveDetection != null) {
-                tel.addData("Hive roll (deg)", "%.2f", hiveDetection.ftcPose.roll);
-                tel.addData("Hive frame age (ms)", "%.0f",
-                        (System.nanoTime() - hiveDetection.frameAcquisitionNanoTime) / 1_000_000.0);
-            }
+            addHiveTelemetry();
             if (launchResult != null) {
                 tel.addData("Launch result", launchResult);
             }
@@ -414,16 +363,16 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
         if (state == State.WAITING_TO_LAUNCH || state == State.FEEDING) {
             tel.addData("Flywheel target", "%d +/- %.0f",
                     BioBuzzMechanisms.LAUNCH_VELOCITY, FLYWHEEL_TOLERANCE);
-            boolean flywheelReady = Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY
-                    - flywheelVelocity) <= FLYWHEEL_TOLERANCE;
+            boolean flywheelReady = flywheelIsReady(flywheelVelocity);
             tel.addData("Flywheel within launch tolerance", flywheelReady);
             tel.addData("Flywheel speed error (ticks/s)", "%.0f",
                     Math.abs(BioBuzzMechanisms.LAUNCH_VELOCITY - flywheelVelocity));
             if (state == State.WAITING_TO_LAUNCH) {
-                if (hiveDetection == null) {
+                if (!hive.hasDetection()) {
                     tel.addData("Launch blocked by", "No fresh detection of " + hiveClusterName);
-                } else if (!hiveIsUp()) {
-                    tel.addData("Launch blocked by", "Hive roll must be strictly between -7 and -5 degrees");
+                } else if (!hive.isUp()) {
+                    tel.addData("Launch blocked by", "Hive roll must be strictly between %.1f and %.1f degrees",
+                            BioBuzzHiveVision.UPRIGHT_ROLL_MIN_DEGREES, BioBuzzHiveVision.UPRIGHT_ROLL_MAX_DEGREES);
                 } else if (!flywheelReady) {
                     tel.addData("Launch blocked by", "Flywheel outside launch tolerance");
                 } else {
@@ -442,12 +391,11 @@ public abstract class BioBuzzAutoNoMoose extends OpMode {
             stopDrive();
         }
         if (mechanisms != null) {
-            stopLauncher();
-            mechanisms.stopIntake();
+            stopMechanisms();
         }
-        if (visionPortal != null) {
-            visionPortal.close();
-            visionPortal = null;
+        if (hive != null) {
+            hive.close();
+            hive = null;
         }
     }
 }
