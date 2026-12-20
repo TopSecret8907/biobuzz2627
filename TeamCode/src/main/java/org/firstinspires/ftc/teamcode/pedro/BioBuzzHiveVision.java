@@ -15,7 +15,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** Tracks the target Hive and checks whether it is upright. */
+/** Tracks the target Hive for aiming and launch checks. */
 final class BioBuzzHiveVision implements AutoCloseable {
     static final double UPRIGHT_ROLL_MIN_DEGREES = -3.5;
     static final double UPRIGHT_ROLL_MAX_DEGREES = -2.0;
@@ -39,7 +39,7 @@ final class BioBuzzHiveVision implements AutoCloseable {
                 portal = new VisionPortal.Builder().setCamera(webcam).addProcessor(processor).build();
             }
         } catch (RuntimeException e) {
-            RobotLog.ee("BioBuzzAuto", e, "Could not start the Hive webcam");
+            RobotLog.ee("BioBuzzHiveVision", e, "Could not start the Hive webcam");
         }
     }
 
@@ -75,6 +75,10 @@ final class BioBuzzHiveVision implements AutoCloseable {
 
     boolean hasDetection() {
         return detection != null;
+    }
+
+    double getBearingDegrees() {
+        return detection.ftcPose.bearing;
     }
 
     boolean isUp() {

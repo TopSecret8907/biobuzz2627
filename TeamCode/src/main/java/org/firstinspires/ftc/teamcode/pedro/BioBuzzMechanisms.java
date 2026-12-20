@@ -16,6 +16,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
+import java.util.List;
+
 public final class BioBuzzMechanisms {
     public static final int LAUNCH_VELOCITY = 1200;
     private static final double LAUNCH_TRANSFER_POWER = 0.5;
@@ -26,8 +28,8 @@ public final class BioBuzzMechanisms {
     private final DcMotor flywheel2;
     private final DcMotor intake;
     private final DcMotorEx transfer;
-//    private final VoltageSensor voltageSensor;
-//    private final AnalogInput currentAmps;
+    private final List<VoltageSensor> voltageSensors;
+    private final AnalogInput currentAmps;
     private final NormalizedColorSensor colorSensor;
 
     public BioBuzzMechanisms(HardwareMap hardwareMap) {
@@ -38,9 +40,10 @@ public final class BioBuzzMechanisms {
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         colorSensor = hardwareMap.get(NormalizedColorSensor.class, "color");
+        voltageSensors = hardwareMap.getAll(VoltageSensor.class);
 
-//        currentAmps = hardwareMap.get(AnalogInput.class, "current");
-//        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+        //currentAmps = hardwareMap.get(AnalogInput.class, "current");
+        currentAmps = hardwareMap.get(AnalogInput.class, "voltage");
     }
 
     public void initialize() {
@@ -112,9 +115,20 @@ public final class BioBuzzMechanisms {
         return flywheel1.getPower();
     }
 
-//    public double getCurrentVoltage() {return voltageSensor.getVoltage();}
+    public double getCurrentVoltage() {
+        double lowestVoltage = Double.POSITIVE_INFINITY;
+        for (VoltageSensor sensor : voltageSensors) {
+            double voltage = sensor.getVoltage();
+            // The SDK can return zero when a hub fails to respond.
+            if (!Double.isFinite(voltage) || voltage <= 0) {
+                return Double.NaN;
+            }
+            lowestVoltage = Math.min(lowestVoltage, voltage);
+        }
+        return Double.isFinite(lowestVoltage) ? lowestVoltage : Double.NaN;
+    }
 
-//    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
+    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
 
     public double getIntakePower() {return intake.getPower();}
 
