@@ -27,18 +27,22 @@ Use these exact names in the active Robot Controller hardware configuration. Mat
 | `backLeft` | Drive motor | Auto and TeleOp | Forward |
 | `frontRight` | Drive motor | Auto and TeleOp | Forward |
 | `backRight` | Drive motor | Auto and TeleOp | Reverse |
-| `flywheel` | Encoder-equipped motor | Auto and TeleOp | Reverse, encoder velocity control |
-| `intake` | Motor | Auto and TeleOp | Direction is set by the mechanism command. Auto maps it and stops it. |
-| `transfer` | Motor | Auto and TeleOp | Feeds the launcher or runs in the direction commanded by TeleOp. |
-| `gate` | Servo | Auto and TeleOp | Closed at 0, open at 0.03 |
-| `flowerWedge` | Servo | Auto and TeleOp | Raised at 0, lowered at 0.45 |
-| `odometry` | goBILDA Pinpoint with 4-bar pods | Auto | Provides field position and heading to Pedro. |
-| `Webcam 1` | USB webcam | Auto | Faces the Hive in the launcher’s direction and detects the target AprilTag cluster. |
-| `dc` | Digital channel | TeleOp | Configured as an input. Telemetry shows the raw boolean. |
+| `flywheel1` | Encoder-equipped motor | Auto and TeleOp | Reverse, `RUN_USING_ENCODER`. Launcher velocity commands and feedback use this motor. |
+| `flywheel2` | Motor | Auto and TeleOp | Mapped and initialized forward in `RUN_WITHOUT_ENCODER`. |
+| `intake` | Motor | Flower Auto and TeleOp | Runs in reverse for pickup. TeleOp can also run it forward to clear material. |
+| `transfer` | Encoder-capable motor | Auto and TeleOp | Feeds the launcher or moves balls during pickup. |
+| `gate` | Servo | Auto and TeleOp | Closed at 0, open at 0.035. |
+| `flowerWedge` | Servo | Flower Auto and TeleOp | Raised at 0, lowered at 0.50. |
+| `color` | Normalized color sensor | Auto | Reports HSV hue in degrees. Flower Auto uses it to detect a full hopper. |
+| `voltage` | Analog input | TeleOp current telemetry | The code scales the analog reading by `80 / 3.3` for the `Current` display. |
+| `odometry` | goBILDA Pinpoint with 4-bar pods | Auto and main TeleOp | Provides field position and heading to the Pedro follower. |
+| `Webcam 1` | USB webcam | Auto and main TeleOp | Detects the Hive AprilTag cluster for Auto launch checks and TeleOp assisted aiming. |
 
-[BiobuzzConstants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BiobuzzConstants.java) holds the shared drive configuration and Pinpoint setup. The offsets are **X −90.1 mm** and **Y 143.95 mm**, with the X pod reversed and the Y pod forward. Pinpoint reports field distances in inches. Auto combines the Pinpoint localizer, the same Pedro mecanum drivetrain used by TeleOp, and the Foresight path-following algorithm.
+The shared mechanism code expects both flywheel motor entries, `color`, and the analog input named `voltage` at INIT. BioBuzz hopper sensing uses the color sensor in place of the old `dc` and `dc1`–`dc4` digital channels. TeleOp gets battery voltage from the hubs’ built-in voltage sensors.
 
-[BioBuzzMechanisms.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzMechanisms.java) owns the launcher and mechanism settings. The flywheel target is **1,150 encoder ticks/s**, its velocity PIDF is **(50, 0, 0, 14.4)**, and the launcher feed runs the transfer forward at **0.18** power with the gate open. Auto sets intake and transfer to brake at zero power.
+Pinpoint uses offsets of **X −2.562 in** and **Y −4.572 in**, with the X pod reversed and the Y pod forward. Auto combines the localizer, the shared Pedro mecanum drivetrain, and the Foresight follower. [BiobuzzConstants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BiobuzzConstants.java)
+
+The launcher targets **1,200 encoder ticks/s** with velocity PIDF **(200, 0, 0, 12.6)**. Feeding opens the gate and runs the transfer forward at **0.50** power. Auto sets the intake and transfer to brake at zero power. [BioBuzzMechanisms.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzMechanisms.java)
 
 ## TeleOp
 
@@ -48,58 +52,72 @@ Select **BioBuzzTeleOp**. All controls are on gamepad 1.
 | --- | --- |
 | Left stick | Forward/back and strafe |
 | Right stick horizontal | Turn |
-| Hold right trigger | Scale translation inputs to 50% and turn input to 80%. Release for normal drive. |
-| Hold right bumper | Run intake in reverse and transfer forward, both at full power. Release to stop both. |
+| Hold right bumper | Scale forward and strafe commands to 50% and turn to 80%. |
+| Hold right trigger | Run intake in reverse and transfer forward, both at full power. Release to stop both. |
 | Hold D-pad Up | Run intake forward at half power. Release to stop it. |
-| Hold left bumper | Open the gate and feed the launcher. Release to close the gate and stop the transfer. |
+| Hold left trigger | Open the gate and feed the launcher. Release to close the gate and stop the transfer. |
+| Hold left bumper | Turn toward a fresh `RED AUDIENCE` Hive detection using `Webcam 1`. |
 | Hold Square | Reverse transfer at half power. Release to stop it. |
 | Circle / Triangle | Lower / raise the flower wedge. |
 
-The bumper, D-pad, and Square actions are handled on button press and release. Several share the intake or transfer, so releasing one can stop a motor while another control is still held.
+The trigger, D-pad, and Square actions share the intake or transfer. Releasing one can stop a motor while another control is still held. The Pinpoint telemetry fields come from a follower initialized at zero. Use Auto's drive-only check for live odometry.
 
-[BioBuzzTeleOp.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzTeleOp.java) reads the controller and calls [MecanumDrive.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/MecanumDrive.java). That adapter applies slow mode and converts the joystick strafe and turn signs to Pedro's conventions. Pedro mixes and normalizes the four wheel powers.
+**Low-voltage slow mode.** TeleOp samples the hubs’ battery-voltage sensors at intervals of at least **40 ms** and uses the lowest reading. A value below **11.0 V**, or an unavailable reading, engages the same slow mode as the right bumper for joystick driving. The automatic limit clears after readings stay above **11.5 V** for **0.5 seconds**. Driver Station telemetry shows **Hub voltage (V)** and **Voltage drive limit**. [BioBuzzTeleOp.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzTeleOp.java), [MecanumDrive.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/MecanumDrive.java)
 
-The flywheel is first commanded to 50% of its target after Start. The ramp timer begins before Start, with the 80% stage at 4 seconds and full speed at 8 seconds on that timer. Depending on how long the robot waits after Init, it can skip intermediate stages. Telemetry shows measured flywheel velocity, the final target, flywheel power, and raw `dc` state. The digital sensor is currently used only for telemetry. Check its value with a ball present and absent to determine its polarity.
+**Flywheel startup.** START commands **600 ticks/s**. The timer starts during INIT and advances the command to **960 ticks/s** at 4 seconds and **1,200 ticks/s** at 8 seconds. With a long INIT wait, the first drive loop can jump straight to the final command. Telemetry shows measured velocity, final target, motor power, and the analog current reading.
+
+**Power testing.** For separate flywheel and drive checks, select **BioBuzzTeleOpPowerTest**. It starts the flywheel when the OpMode starts. Gamepad 2 D-pad Down stops it and D-pad Up restarts it. Gamepad 1 can drive during both checks. [BioBuzzTeleOpPowerTest.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzTeleOpPowerTest.java)
 
 ## Autonomous
 
 Select the **BioBuzz** OpMode that matches your alliance and starting position. **Near** and **Far** refer to the starting position relative to your alliance’s Loading Zone.
 
-Poses below are `(x, y, heading)` in field inches and degrees. The visualizer origin is at the lower-left, with +X to the right and +Y up. The Java classes convert headings to radians.
+Start and launch poses are `(x, y, heading)` in field inches and degrees. Park lists `(x, y)` because the parking path holds the robot’s heading at the moment it starts parking. The visualizer origin is at the lower-left, with +X right and +Y up. Blue routes rotate the Red routes 180° around the center of the 144-inch field.
 
 | OpMode | Start | Launch | Park | Hive cluster |
 | --- | --- | --- | --- | --- |
-| [BioBuzz Red Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedNear.java) | (59, 136, 90°) | (59, 118, 90°) | (10, 118, 0°) | `RED SCORING` |
-| [BioBuzz Red Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedFar.java) | (56, 8, 270°) | (56, 26, 270°) | (10, 100, 270°) | `RED AUDIENCE` |
-| [BioBuzz Blue Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueNear.java) | (85, 8, 270°) | (85, 26, 270°) | (134, 26, 180°) | `BLUE AUDIENCE` |
-| [BioBuzz Blue Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueFar.java) | (88, 136, 90°) | (88, 118, 90°) | (134, 44, 90°) | `BLUE SCORING` |
+| [BioBuzz Red Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedNear.java) | (59, 136, 90°) | (59, 134, 90°) | (10, 118) | `RED SCORING` |
+| [BioBuzz Red Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedFar.java) | (56, 8, 270°) | (56, 10, 270°) | (12, 94) | `RED AUDIENCE` |
+| [BioBuzz Blue Near](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueNear.java) | (85, 8, 270°) | (85, 10, 270°) | (134, 26) | `BLUE AUDIENCE` |
+| [BioBuzz Blue Far](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueFar.java) | (88, 136, 90°) | (88, 134, 90°) | (132, 50) | `BLUE SCORING` |
 
-Both Near OpModes drive 18 inches inward to Launch. After the launch attempt, they follow a straight path to their Loading Zone. Edit the two distances in [BioBuzzAutoNear.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java).
+All four standard autos drive **2 inches inward** to launch. The approach speed limit is **14 in/s**, and the parking speed limit is **50 in/s**.
 
-Both Far OpModes drive straight 18 inches to Launch. After the launch attempt, they follow one curve around the Hive stand to their Loading Zone. Edit the approach distance, parking control point, or Park pose in [BioBuzzAutoFar.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java). Blue routes rotate their Red counterparts 180° around the center of the field.
+- **Near parking** follows two straight segments from the current pose through `parkwayPoint` to Park. The waypoint is **(59, 118)** on Red and **(85, 26)** on Blue. [BioBuzzAutoNear.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNear.java)
+- **Far parking** uses a single curve from the current pose to Park. The `parkControl` point pulls the curve around the Hive stand. It is **(23, 28)** on Red and **(121, 116)** on Blue. Edit `RED_PARK_CONTROL` to tune both routes. [BioBuzzAutoFar.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFar.java)
 
-To preview a route, connect to the Control Hub Wi-Fi, open the **Field** view in FTC Dashboard, select the Auto on the Driver Station, and press **INIT**. The BIOBUZZ map shows the teal approach and amber parking path. The white circle and heading line show the estimated robot pose during Auto. [FTC Dashboard](http://192.168.43.1:8080/dash), [Pedro Pathing field image](https://github.com/Pedro-Pathing/Visualizer/blob/main/public/fields/biobuzz-dark.webp)
+To preview a route, connect to the Control Hub Wi-Fi, open the **Field** view in FTC Dashboard, select the Auto on the Driver Station, and press **INIT**. Teal shows the approach or the current Flower cycle route, amber shows parking, and the white circle and line show the robot pose and heading. Far autos label the parking control point **Control**. [FTC Dashboard](http://192.168.43.1:8080/dash), [BioBuzzAutoFieldView.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFieldView.java)
 
-[BioBuzzAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAuto.java) runs the launch and parking sequence for all four OpModes.
+### Standard Near and Far sequence
 
-1. **Init** sets the follower pose, initializes the mechanisms, and opens `Webcam 1`.
+1. **INIT** sets the follower pose, initializes the mechanisms, and opens `Webcam 1`.
 2. **Approach** follows the launch path until it completes or the parking deadline arrives.
-3. **Wait to launch** spins up the flywheel and waits for a fresh, upright detection of the selected Hive cluster. Feeding starts when the flywheel is within 75 ticks/s of 1,150 and the Hive is up. If the camera is unavailable, Auto skips the shot and attempts to park.
-4. **Feed** opens the gate and runs the transfer for up to 4 seconds. If the target disappears or is no longer upright, Auto stops feeding and attempts to park.
-5. **Park** stops the launcher and follows the parking path from the current pose. Pedro controls heading while driving. Parking ends when the path completes or the 14-second parking timeout expires. A separate cutoff stops active Auto outputs at 29.5 seconds.
+3. **Wait to launch** spins up the flywheel. Feeding starts when it is within **18 ticks/s** of **1,200** and the target Hive is upright. A detection is fresh for up to **250 ms**, and upright roll must be strictly between **−3.5° and −2.0°**. A camera that is unavailable when the launch phase begins sends the robot to park.
+4. **Feed** opens the gate and runs the transfer. If upright detection is lost, the gate closes and the transfer pauses. Feeding can resume once the Hive and flywheel meet the launch conditions again, up to the parking deadline.
+5. **Park** stops the launcher and follows the parking path from the current pose. Parking ends when the path completes or the **29.5-second** Auto cutoff stops the robot.
 
-The parking deadline applies during approach, waiting, and feeding. It is 24.5 seconds after **Start** for Near and 19.5 seconds for Far. At the deadline, Auto follows the parking path from the current pose and Dashboard updates the amber line. Edit `NEAR(5.0)` and `FAR(10.0)` in `BioBuzzAuto.java` to set how many seconds remain before the overall cutoff.
+The parking deadline is **26.5 seconds** after START for Near, including Flower TEST, and **22.5 seconds** for Far. The `NEAR(3.0)` and `FAR(7.0)` values reserve parking time before the **29.5-second** cutoff. [BioBuzzAutoNoMoose.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoNoMoose.java), [BioBuzzHiveVision.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzHiveVision.java)
 
-Driver Station telemetry shows the alliance, target cluster, selected start, stage, target coordinates, live pose, remaining time, and flywheel speed. It also reports the camera state, roll angle when detected, and launch result. Mount the webcam upright so the cluster roll indicates whether the cell is up.
+Driver Station and Dashboard telemetry show the state, pose, path progress, time remaining, target Hive, flywheel speed, and `Color` hue. While waiting to launch, check **Launch blocked by**, **Hive roll (deg)**, and the flywheel speed error.
 
-For drive testing, set `DRIVE_ONLY` to `true` in `BioBuzzAuto.java` and rebuild. All four OpModes will drive to Launch and then Park with the webcam and launcher off. During INIT, use **Pinpoint status** and the raw X and Y pod deltas to check odometry by hand. On a Near route, a straight 12-inch push toward the Loading Zone should change **From Start X (in)** by about −12 on Red or +12 on Blue. A standard 4-bar pod should report a Y pod count change of roughly 6,000 ticks in magnitude.
+### Experimental Near Flower cycle
+
+Select [BioBuzz Red Near Flower TEST](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoRedNearFlower.java) or [BioBuzz Blue Near Flower TEST](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoBlueNearFlower.java) under **BioBuzz Experiments**. The cycle uses the corresponding standard Near start, launch pose, Hive target, and parking route.
+
+1. **Launch the preloads.** The same Hive and flywheel checks gate feeding throughout the launch. After **4 seconds of active feeding**, the robot leaves for pickup unless the hopper still reads confirmed full, in which case it parks. It can leave earlier if feeding has started, a fresh Hive detection falls outside the upright range, and the hue is outside the full range.
+2. **Collect at the flower.** The estimated robot-center pickup pose is **(48, 132, 90°)** on Red and **(96, 12, 270°)** on Blue. The Red target is 11 inches left and 4 inches infield from the Red Near start. The robot holds its Near heading and drives toward the flower at up to **8 in/s**, with the wedge lowered and the intake and transfer running.
+3. **Return to the launch pose.** The intake and transfer stop as soon as hue enters the inclusive **55–60°** range. A reading in range for **100 ms** confirms a full hopper. If the robot reaches the flower and waits **2.5 seconds** without confirming full, it returns for a launch attempt with whatever it collected.
+4. **Feed again and park.** The second launch uses the same **4-second active feed limit**. The Near parking deadline applies throughout the cycle, and an unavailable camera during a launch sends the robot to park. [BioBuzzAutoFlowerCycle.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzAutoFlowerCycle.java)
+
+During INIT, compare **Color hue (deg)** and **Hopper** telemetry with the hopper empty, partially filled, and loaded with four balls. Adjust `FULL_HUE_MIN` and `FULL_HUE_MAX` under **BioBuzzPollenCounter** in FTC Dashboard. The counter reports full-hopper status and can be reused by TeleOp when wired in. For pickup alignment, tune `RED_FLOWER_X` and `RED_FLOWER_Y` under **BioBuzzAutoFlowerCycle** before INIT and check the wedge against the flower on the field. [BioBuzzPollenCounter.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BioBuzzPollenCounter.java)
 
 ## Changing or testing the robot
 
+- **Drive-only check.** Set `DRIVE_ONLY` to `true` in `BioBuzzAutoNoMoose.java` and rebuild. Select a standard Near or Far OpMode to drive to Launch and then Park with the webcam and launcher off. During INIT, check **Pinpoint status** and raw pod deltas. On a Near route, a 12-inch push toward the Loading Zone should change **From Start X (in)** by about −12 on Red or +12 on Blue.
 - **Drive or odometry changed.** Check wheel direction and Pinpoint position and heading before running Auto. Update the shared configuration in `BiobuzzConstants.java` if the mounting or wiring changes.
-- **Route changed.** Edit the relevant Auto class. Confirm the start placement, launch aim, and clearance along every segment with the full robot footprint.
-- **Launcher changed.** Update shared velocity, feed power, or servo settings in `BioBuzzMechanisms.java`. Check the Auto tolerance and stage durations in `BioBuzzAuto.java` with the actual preload count.
-- **OpMode fails during Init.** Check that the active hardware configuration contains the exact names and device types above. TeleOp needs `dc`. Auto needs `odometry`.
+- **Route changed.** Check start and launch placement, the Near waypoint or Far control point, and clearance along the entire parking path with the full robot footprint.
+- **Launcher changed.** Update velocity, feed power, or servo settings in `BioBuzzMechanisms.java`. Check the shared speed tolerance in `BioBuzzAutoNoMoose.java` and the timed feed in `BioBuzzAutoFlowerCycle.java` with the actual preload count.
+- **OpMode fails during INIT.** Check the exact hardware names and device types above, especially `flywheel1`, `flywheel2`, `color`, `voltage`, and `odometry`.
 
 ## Upstream FTC SDK documentation
 
