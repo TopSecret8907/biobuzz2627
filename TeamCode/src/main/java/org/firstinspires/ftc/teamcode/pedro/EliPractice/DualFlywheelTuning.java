@@ -14,15 +14,15 @@ public class DualFlywheelTuning extends LinearOpMode  {
     public DcMotorEx flywheelMotor;
     public DcMotorEx flywheelMotor2;
     // highVelocity is a constant set to the velocity we want to have when we aren't shooting
-    public double highVelocity = 1150;
+    public double highVelocity = 1170;
     // lowVelocity is a constant set to the velocity that the flywheel dips to when we shoot a ball
-    public double lowVelocity = 1050;
+    public double lowVelocity = 1080;
     // curTargetVelocity is a variable set to the velocity we are trying to get to at the moment
     double curTargetVelocity = highVelocity;
     // old flywheel F = 14.4
     // old flywheel P = 50
-    double F = 12.6;
-    double P = 200;
+    double F = 15.2; // 12.6
+    double P = 230.0; // 200.0
     // values that get added or subtracted to F or P when we use the d-pad
     double[] stepSizes = {100.0, 10.0, 1.0, 0.1, 0.01, 0.001, 0.0001};
     // this tells us which value in the list we are going to use next time the d-pad is pressed
