@@ -19,11 +19,11 @@ public class DualFlywheelTuning extends LinearOpMode  {
     public double lowVelocity = 1080;
     // curTargetVelocity is a variable set to the velocity we are trying to get to at the moment
     double curTargetVelocity = highVelocity;
-    // old flywheel F = 14.4
+    // old flywheel D = 14.4
     // old flywheel P = 50
     double F = 15.2; // 12.6
     double P = 230.0; // 200.0
-    // values that get added or subtracted to F or P when we use the d-pad
+    // values that get added or subtracted to D or P when we use the d-pad
     double[] stepSizes = {100.0, 10.0, 1.0, 0.1, 0.01, 0.001, 0.0001};
     // this tells us which value in the list we are going to use next time the d-pad is pressed
     int stepIndex = 1;
@@ -51,15 +51,15 @@ public class DualFlywheelTuning extends LinearOpMode  {
                     curTargetVelocity = lowVelocity;
                 } else {curTargetVelocity = highVelocity;}
             }
-            // change value that gets added or subtracted from P or F when using the d-pad
+            // change value that gets added or subtracted from P or D when using the d-pad
             if (gamepad1.circleWasPressed()) {
                 stepIndex = (stepIndex + 1) % stepSizes.length;
             }
-            // decrease F
+            // decrease D
             if (gamepad1.dpadLeftWasPressed()) {
                 F -= stepSizes[stepIndex];
             }
-            // increase F
+            // increase D
             if (gamepad1.dpadRightWasPressed()) {
                 F += stepSizes[stepIndex];
             }
@@ -90,7 +90,7 @@ public class DualFlywheelTuning extends LinearOpMode  {
             tel.addData("Current Power1", curPower1);
             tel.addData("Current Power2", curPower2);
             tel.addData("Tuning P", P);
-            tel.addData("Tuning F",F);
+            tel.addData("Tuning D",F);
             tel.addData("Step Size", stepSizes[stepIndex]);
             tel.update();
         }

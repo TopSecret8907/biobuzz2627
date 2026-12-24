@@ -6,6 +6,8 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp
@@ -17,7 +19,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private static final double RECOVERED_VOLTAGE_VOLTS = 11.5;
     private static final double VOLTAGE_RECOVERY_MS = 500;
     private static final double VOLTAGE_SAMPLE_INTERVAL_MS = 40;
-    private static final String HIVE_TARGET = "RED AUDIENCE";
+    private static final String HIVE_TARGET = "RED SCORING";
     private static final double BEARING_ERROR = 0;
     private GoBildaPinpointDriver driveTestPinpoint;
     private Follower follower;
@@ -47,8 +49,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
 //        dc4.setMode(DigitalChannel.Mode.INPUT);
 
         // The original ramp counts time spent waiting for Start.
-        ElapsedTime flywheelTimer = new ElapsedTime();
-        flywheelTimer.reset();
+//        ElapsedTime flywheelTimer = new ElapsedTime();
+//        flywheelTimer.reset();
         mechanisms.initialize();
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(Pose.zero());
@@ -56,24 +58,24 @@ public class BioBuzzTeleOp extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
-            boolean flywheelAtTargetStage = false;
+//            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
+//            boolean flywheelAtTargetStage = false;
             while (opModeIsActive()) {
                 updateVoltageDriveLimit(mechanisms);
                 drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
                         gamepad1.right_bumper || voltageDriveLimited);
                 updateMechanismControls(mechanisms, drive, hive);
 
-                if (!flywheelAtTargetStage) {
-                    if (flywheelTimer.milliseconds() >= FLYWHEEL_STAGE_MS * 2) {
-                        mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
-                        flywheelAtTargetStage = true;
-                    }
-                    if (flywheelTimer.milliseconds() >= FLYWHEEL_STAGE_MS
-                            && flywheelTimer.milliseconds() < FLYWHEEL_STAGE_MS * 2) {
-                        mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INTERMEDIATE_VELOCITY_FRACTION);
-                    }
-                }
+//                if (!flywheelAtTargetStage) {
+//                    if (flywheelTimer.milliseconds() >= FLYWHEEL_STAGE_MS * 2) {
+//                        mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY);
+//                        flywheelAtTargetStage = true;
+//                    }
+//                    if (flywheelTimer.milliseconds() >= FLYWHEEL_STAGE_MS
+//                            && flywheelTimer.milliseconds() < FLYWHEEL_STAGE_MS * 2) {
+//                        mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INTERMEDIATE_VELOCITY_FRACTION);
+//                    }
+//                }
 
 //                List<Boolean> dcList = List.of(dc1.getState(), dc2.getState(), dc3.getState(), dc4.getState());
 //                updateTelemetry(mechanisms, dcList);
@@ -87,7 +89,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
         if (nowMs < nextVoltageSampleMs) {
             return;
         }
-        batteryVoltage = mechanisms.getCurrentVoltage();
+//        batteryVoltage = mechanisms.getCurrentVoltage();
         nowMs = voltageTimer.milliseconds();
         nextVoltageSampleMs = nowMs + VOLTAGE_SAMPLE_INTERVAL_MS;
 
@@ -140,24 +142,32 @@ public class BioBuzzTeleOp extends LinearOpMode {
         }
 
         if (gamepad1.leftBumperWasPressed()) {
-            while (opModeIsActive() && gamepad1.left_bumper) {
-                hive.update();
-                if (hive.hasDetection()) {
-                    if (hive.getBearingDegrees() < 0) {
-                        drive.drive(0, 0, 0.3, false);
-                        while (opModeIsActive() && hive.hasDetection()
-                                && hive.getBearingDegrees() < -BEARING_ERROR) {
-                            hive.update();
-                        }
-                        drive.drive(0, 0, 0, false);
-                    } else if (hive.getBearingDegrees() != 0) {
-                        drive.drive(0, 0, -0.3, false);
-                        while (opModeIsActive() && hive.hasDetection()
-                                && hive.getBearingDegrees() > BEARING_ERROR) {
-                            hive.update();
-                        }
-                        drive.drive(0, 0, 0, false);
+            pointAtHive(mechanisms, drive, hive);
+        }
+    }
+
+    private void pointAtHive(BioBuzzMechanisms mechanisms, MecanumDrive drive, BioBuzzHiveVision hive) {
+        while (opModeIsActive() && gamepad1.left_bumper) {
+            hive.update();
+            if (hive.hasDetection()) {
+                if (hive.getBearingDegrees() < 0) {
+//                    drive.drive(0, 0, 0.3, false);
+                    mechanisms.startRotatingTurret(0.3);
+                    while (opModeIsActive() && hive.hasDetection()
+                            && hive.getBearingDegrees() < -BEARING_ERROR) {
+                        hive.update();
                     }
+//                    drive.drive(0, 0, 0, false);
+                    mechanisms.stopRotatingTurret();
+                } else if (hive.getBearingDegrees() != 0) {
+//                    drive.drive(0, 0, -0.3, false);
+                    mechanisms.startRotatingTurret(-0.3);
+                    while (opModeIsActive() && hive.hasDetection()
+                            && hive.getBearingDegrees() > BEARING_ERROR) {
+                        hive.update();
+                    }
+//                    drive.drive(0, 0, 0, false);
+                    mechanisms.stopRotatingTurret();
                 }
             }
         }
@@ -192,7 +202,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
             telemetry.addData("Hub voltage (V)", "%.2f", batteryVoltage);
         }
         telemetry.addData("Voltage drive limit", voltageDriveLimited ? "Active" : "Off");
-        telemetry.addData("Current :",mechanisms.getCurrentCurrent());
+//        telemetry.addData("Current :",mechanisms.getCurrentCurrent());
 //        countPollen(list);
         telemetry.update();
     }
