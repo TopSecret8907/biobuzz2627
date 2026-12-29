@@ -29,8 +29,6 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private double batteryVoltage = Double.NaN;
     private boolean voltageDriveLimited;
 
-    private static final String HIVE_TARGET = "RED AUDIENCE";
-
     @Override
     public void runOpMode() {
         BioBuzzMechanisms mechanisms = new BioBuzzMechanisms(hardwareMap);
@@ -63,7 +61,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
 //            mechanisms.setFlywheelVelocity(BioBuzzMechanisms.LAUNCH_VELOCITY * INITIAL_VELOCITY_FRACTION);
 //            boolean flywheelAtTargetStage = false;
             while (opModeIsActive()) {
-                updateVoltageDriveLimit(mechanisms);
+                //updateVoltageDriveLimit(mechanisms);
                 drive.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
                         gamepad1.right_bumper || voltageDriveLimited);
                 updateMechanismControls(mechanisms, drive, hive);
@@ -154,16 +152,16 @@ public class BioBuzzTeleOp extends LinearOpMode {
             if (hive.hasDetection()) {
                 if (hive.getBearingDegrees() < 0) {
 //                    drive.drive(0, 0, 0.3, false);
-                    mechanisms.startRotatingTurret(0.3);
+                    //mechanisms.startRotatingTurret(0.3);
                     while (opModeIsActive() && hive.hasDetection()
                             && hive.getBearingDegrees() < -BEARING_ERROR) {
                         hive.update();
                     }
 //                    drive.drive(0, 0, 0, false);
-                    mechanisms.stopRotatingTurret();
+                    //mechanisms.stopRotatingTurret();
                 } else if (hive.getBearingDegrees() != 0) {
 //                    drive.drive(0, 0, -0.3, false);
-                    mechanisms.startRotatingTurret(-0.3);
+                    //mechanisms.startRotatingTurret(-0.3);
                     while (opModeIsActive() && hive.hasDetection()
                             && hive.getBearingDegrees() > BEARING_ERROR) {
                         hive.update();
@@ -202,7 +200,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
             telemetry.addData("Hub voltage (V)", "%.2f", batteryVoltage);
         }
         telemetry.addData("Voltage drive limit", voltageDriveLimited ? "Active" : "Off");
-        telemetry.addData("Current :",mechanisms.getCurrentCurrent());
+        //telemetry.addData("Current :",mechanisms.getCurrentCurrent());
 //        countPollen(list);
         telemetry.update();
     }

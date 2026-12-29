@@ -68,19 +68,19 @@ public class TurretTuning extends LinearOpMode {
             hive.update();
             if (hive.hasDetection()) {
                 if (hive.getBearingDegrees() < 0) {
-                    mechanisms.startRotatingTurret(0.3);
+                  //  mechanisms.startRotatingTurret(0.3);
                     while (opModeIsActive() && hive.hasDetection()
                             && hive.getBearingDegrees() < 0) {
                         hive.update();
                     }
-                    mechanisms.stopRotatingTurret();
+                   // mechanisms.stopRotatingTurret();
                 } else if (hive.getBearingDegrees() != 0) {
-                    mechanisms.startRotatingTurret(-0.3);
+                    //mechanisms.startRotatingTurret(-0.3);
                     while (opModeIsActive() && hive.hasDetection()
                             && hive.getBearingDegrees() > 0) {
                         hive.update();
                     }
-                    mechanisms.stopRotatingTurret();
+                    //mechanisms.stopRotatingTurret();
                 }
             }
             // set new PIDF coefficients
