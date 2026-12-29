@@ -19,7 +19,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private static final double RECOVERED_VOLTAGE_VOLTS = 11.5;
     private static final double VOLTAGE_RECOVERY_MS = 500;
     private static final double VOLTAGE_SAMPLE_INTERVAL_MS = 40;
-    private static final String HIVE_TARGET = "RED SCORING";
+    private static final String HIVE_TARGET = "RED AUDIENCE";
     private static final double BEARING_ERROR = 0;
     private GoBildaPinpointDriver driveTestPinpoint;
     private Follower follower;
@@ -28,6 +28,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private double voltageRecoveryStartedMs = Double.NaN;
     private double batteryVoltage = Double.NaN;
     private boolean voltageDriveLimited;
+
+    private static final String HIVE_TARGET = "RED AUDIENCE";
 
     @Override
     public void runOpMode() {
@@ -49,8 +51,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
 //        dc4.setMode(DigitalChannel.Mode.INPUT);
 
         // The original ramp counts time spent waiting for Start.
-//        ElapsedTime flywheelTimer = new ElapsedTime();
-//        flywheelTimer.reset();
+        ElapsedTime flywheelTimer = new ElapsedTime();
+        flywheelTimer.reset();
         mechanisms.initialize();
         follower = BiobuzzConstants.create(hardwareMap);
         follower.setPose(Pose.zero());
@@ -166,8 +168,6 @@ public class BioBuzzTeleOp extends LinearOpMode {
                             && hive.getBearingDegrees() > BEARING_ERROR) {
                         hive.update();
                     }
-//                    drive.drive(0, 0, 0, false);
-                    mechanisms.stopRotatingTurret();
                 }
             }
         }
@@ -202,7 +202,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
             telemetry.addData("Hub voltage (V)", "%.2f", batteryVoltage);
         }
         telemetry.addData("Voltage drive limit", voltageDriveLimited ? "Active" : "Off");
-//        telemetry.addData("Current :",mechanisms.getCurrentCurrent());
+        telemetry.addData("Current :",mechanisms.getCurrentCurrent());
 //        countPollen(list);
         telemetry.update();
     }

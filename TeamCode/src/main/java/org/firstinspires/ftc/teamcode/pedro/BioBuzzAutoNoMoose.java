@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 public abstract class BioBuzzAutoNoMoose extends OpMode {
-    private static final boolean DRIVE_ONLY = false;
+    private static final boolean DRIVE_ONLY = true;
     static final double FIELD_SIZE_INCHES = 144.0;
     protected static final double AUTO_STOP_SECONDS = 29.5;
     private static final double FLYWHEEL_TOLERANCE = 18;
