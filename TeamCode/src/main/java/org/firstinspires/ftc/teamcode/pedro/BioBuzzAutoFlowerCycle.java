@@ -43,7 +43,7 @@ public abstract class BioBuzzAutoFlowerCycle extends BioBuzzAutoNear {
         initializeAuto(30, false);
         phase = Phase.READY;
         status = "Waiting for START";
-        pollen.update(mechanisms.getColor());
+//        pollen.update(mechanisms.getColor());
         flowerPose = alliance.fromRed(new Pose(RED_FLOWER_X, RED_FLOWER_Y, Math.PI / 2));
         reportCycleTelemetry();
     }
@@ -51,7 +51,7 @@ public abstract class BioBuzzAutoFlowerCycle extends BioBuzzAutoNear {
     @Override
     public void init_loop() {
         updateDriveAndVision();
-        pollen.update(mechanisms.getColor());
+//        pollen.update(mechanisms.getColor());
         reportCycleTelemetry();
     }
 
@@ -73,7 +73,7 @@ public abstract class BioBuzzAutoFlowerCycle extends BioBuzzAutoNear {
         }
 
         updateDriveAndVision();
-        pollen.update(mechanisms.getColor());
+//        pollen.update(mechanisms.getColor());
 
         if (phase != Phase.PARKING && phase != Phase.COMPLETE
                 && autoSeconds >= route.parkingDeadlineSeconds) {

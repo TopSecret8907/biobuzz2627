@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /** Tracks the target Hive for aiming and launch checks. */
-final class BioBuzzHiveVision implements AutoCloseable {
+public final class BioBuzzHiveVision implements AutoCloseable {
     static final double UPRIGHT_ROLL_MIN_DEGREES = -3.5;
     static final double UPRIGHT_ROLL_MAX_DEGREES = -2.0;
     private static final long MAX_FRAME_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
@@ -26,7 +26,7 @@ final class BioBuzzHiveVision implements AutoCloseable {
     private AprilTagClusterDetection detection;
     private long checkStartedNanos;
 
-    BioBuzzHiveVision(HardwareMap hardwareMap, String target) {
+    public BioBuzzHiveVision(HardwareMap hardwareMap, String target) {
         this.target = target;
         reset();
         try {
@@ -48,7 +48,7 @@ final class BioBuzzHiveVision implements AutoCloseable {
         detection = null;
     }
 
-    void update() {
+    public void update() {
         if (portal == null || portal.getCameraState() != VisionPortal.CameraState.STREAMING) {
             detection = null;
             return;
@@ -73,11 +73,11 @@ final class BioBuzzHiveVision implements AutoCloseable {
         }
     }
 
-    boolean hasDetection() {
+    public boolean hasDetection() {
         return detection != null;
     }
 
-    double getBearingDegrees() {
+    public double getBearingDegrees() {
         return detection.ftcPose.bearing;
     }
 

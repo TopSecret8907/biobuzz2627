@@ -5,6 +5,7 @@ import android.graphics.Color;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.I2cDevice;
@@ -25,37 +26,49 @@ public final class BioBuzzMechanisms {
     private final Servo gate;
     private final Servo flowerWedge;
     private final DcMotorEx flywheel1;
-    private final DcMotor flywheel2;
+//    private final DcMotor flywheel2;
+    private final DcMotorEx turret;
     private final DcMotor intake;
     private final DcMotorEx transfer;
-    private final List<VoltageSensor> voltageSensors;
-    private final AnalogInput currentAmps;
-    private final NormalizedColorSensor colorSensor;
+//    private final List<VoltageSensor> voltageSensors;
+//    private final AnalogInput currentAmps;
+//    private final NormalizedColorSensor colorSensor;
 
     public BioBuzzMechanisms(HardwareMap hardwareMap) {
         gate = hardwareMap.get(Servo.class, "gate");
         flowerWedge = hardwareMap.get(Servo.class, "flowerWedge");
         flywheel1 = hardwareMap.get(DcMotorEx.class, "flywheel1");
-        flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
+//        flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        colorSensor = hardwareMap.get(NormalizedColorSensor.class, "color");
-        voltageSensors = hardwareMap.getAll(VoltageSensor.class);
-
-        //currentAmps = hardwareMap.get(AnalogInput.class, "current");
-        currentAmps = hardwareMap.get(AnalogInput.class, "voltage");
+//        colorSensor = hardwareMap.get(NormalizedColorSensor.class, "color");
+//        voltageSensors = hardwareMap.getAll(VoltageSensor.class);
+//
+//        currentAmps = hardwareMap.get(AnalogInput.class, "current");
+//        currentAmps = hardwareMap.get(AnalogInput.class, "voltage");
     }
 
     public void initialize() {
         setGateOpen(false);
         setFlowerWedgeLowered(false);
         flywheel1.setDirection(DcMotor.Direction.REVERSE);
-        flywheel2.setDirection(DcMotor.Direction.FORWARD);
+//        flywheel2.setDirection(DcMotor.Direction.FORWARD);
+        turret.setDirection(DcMotor.Direction.REVERSE);
+        turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheel2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//        flywheel2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         flywheel1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(200, 0, 0, 12.6));
 
+    }
+
+    public void startRotatingTurret(double power) {
+        turret.setPower(power);
+    }
+
+    public void stopRotatingTurret() {
+        turret.setPower(0);
     }
 
     public void configureForAutonomous() {
@@ -115,20 +128,20 @@ public final class BioBuzzMechanisms {
         return flywheel1.getPower();
     }
 
-    public double getCurrentVoltage() {
-        double lowestVoltage = Double.POSITIVE_INFINITY;
-        for (VoltageSensor sensor : voltageSensors) {
-            double voltage = sensor.getVoltage();
-            // The SDK can return zero when a hub fails to respond.
-            if (!Double.isFinite(voltage) || voltage <= 0) {
-                return Double.NaN;
-            }
-            lowestVoltage = Math.min(lowestVoltage, voltage);
-        }
-        return Double.isFinite(lowestVoltage) ? lowestVoltage : Double.NaN;
-    }
+//    public double getCurrentVoltage() {
+//        double lowestVoltage = Double.POSITIVE_INFINITY;
+//        for (VoltageSensor sensor : voltageSensors) {
+//            double voltage = sensor.getVoltage();
+//            // The SDK can return zero when a hub fails to respond.
+//            if (!Double.isFinite(voltage) || voltage <= 0) {
+//                return Double.NaN;
+//            }
+//            lowestVoltage = Math.min(lowestVoltage, voltage);
+//        }
+//        return Double.isFinite(lowestVoltage) ? lowestVoltage : Double.NaN;
+//    }
 
-    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
+//    public double getCurrentCurrent() {return currentAmps.getVoltage()*(80/3.3);}
 
     public double getIntakePower() {return intake.getPower();}
 
@@ -136,10 +149,12 @@ public final class BioBuzzMechanisms {
 
     public double getTransferVelocity() {return transfer.getVelocity();}
 
-    public float getColor() {
-        NormalizedRGBA rgba = colorSensor.getNormalizedColors();
-        float[] hsv = new float[3];
-        Color.RGBToHSV((int)(rgba.red * 255), (int)(rgba.green * 255), (int)(rgba.blue * 255), hsv);
-        return hsv[0];
-    }
+    public double getTurretPosition() {return turret.getCurrentPosition();}
+
+//    public float getColor() {
+//        NormalizedRGBA rgba = colorSensor.getNormalizedColors();
+//        float[] hsv = new float[3];
+//        Color.RGBToHSV((int)(rgba.red * 255), (int)(rgba.green * 255), (int)(rgba.blue * 255), hsv);
+//        return hsv[0];
+//    }
 }
