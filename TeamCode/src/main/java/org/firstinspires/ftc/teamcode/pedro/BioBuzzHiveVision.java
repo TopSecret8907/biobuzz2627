@@ -73,22 +73,18 @@ public final class BioBuzzHiveVision implements AutoCloseable {
         }
     }
 
-    public boolean hasDetection() {
-        return detection != null;
-    }
+    public boolean hasDetection() {return detection != null;}
 
-    public double getBearingDegrees() {
-        return detection.ftcPose.bearing;
-    }
+    public AprilTagClusterDetection ClusterDetection() {return detection;}
+
+    public double getBearingDegrees() {return detection.ftcPose.bearing;}
 
     boolean isUp() {
         return hasDetection() && getRollDegrees() > UPRIGHT_ROLL_MIN_DEGREES
                 && getRollDegrees() < UPRIGHT_ROLL_MAX_DEGREES;
     }
 
-    double getRollDegrees() {
-        return detection.ftcPose.roll;
-    }
+    double getRollDegrees() {return detection.ftcPose.roll;}
 
     double getFrameAgeMillis() {
         return (System.nanoTime() - detection.frameAcquisitionNanoTime) / 1_000_000.0;
