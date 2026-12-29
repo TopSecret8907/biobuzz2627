@@ -17,7 +17,6 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private static final double RECOVERED_VOLTAGE_VOLTS = 11.5;
     private static final double VOLTAGE_RECOVERY_MS = 500;
     private static final double VOLTAGE_SAMPLE_INTERVAL_MS = 40;
-    private static final String HIVE_TARGET = "RED AUDIENCE";
     private static final double BEARING_ERROR = 0;
     private GoBildaPinpointDriver driveTestPinpoint;
     private Follower follower;
@@ -26,6 +25,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
     private double voltageRecoveryStartedMs = Double.NaN;
     private double batteryVoltage = Double.NaN;
     private boolean voltageDriveLimited;
+
+    private static final String HIVE_TARGET = "RED AUDIENCE";
 
     @Override
     public void runOpMode() {

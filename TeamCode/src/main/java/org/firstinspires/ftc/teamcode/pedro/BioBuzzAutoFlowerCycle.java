@@ -168,21 +168,23 @@ public abstract class BioBuzzAutoFlowerCycle extends BioBuzzAutoNear {
 
     private void beginPickup() {
         stopMechanisms();
-        followCyclePath(buildFlowerPath(follower.pose(), flowerPose));
+        followFlowerPath(Paths.path(
+                Paths.line(follower.pose(), parkwayPoint),
+                Paths.line(parkwayPoint, flowerPose)
+        ));
         setCollecting(!pollen.hasFullReading());
         enterPhase(Phase.TO_FLOWER, "Moving to the nearby flower");
     }
 
     private void returnToLaunch(String reason) {
         setCollecting(false);
-        followCyclePath(buildFlowerPath(follower.pose(), launchPose));
+        followFlowerPath(Paths.line(follower.pose(), launchPose));
         enterPhase(Phase.RETURN_TO_LAUNCH, reason);
     }
 
-    private Path buildFlowerPath(Pose from, Pose to) {
-        // Both endpoints are near the same perimeter. Keep the existing chassis heading.
-        return Paths.line(from, to).constant(startPose.heading())
-                .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PICKUP_SPEED_IN_PER_SECOND));
+    private void followFlowerPath(Path path) {
+        followCyclePath(path.constant(startPose.heading())
+                .with(BiobuzzConstants.foresightConfig.maxVelocityConstraint.at(PICKUP_SPEED_IN_PER_SECOND)));
     }
 
     private void followCyclePath(Path path) {
