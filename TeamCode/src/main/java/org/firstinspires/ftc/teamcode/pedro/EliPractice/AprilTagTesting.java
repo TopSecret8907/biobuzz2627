@@ -1,4 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro.EliPractice;
+import static java.lang.Math.abs;
+
 import android.annotation.SuppressLint;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -69,6 +71,10 @@ public class AprilTagTesting extends LinearOpMode {
                 AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
                 telemetry.addLine(String.format("\n==== Tag Cluster (%s)", clusterDet.metadata.name));
                 telemetry.addLine(String.format("Percent tags found: %d", clusterDet.percentClusterFound));
+//             // -------------------------------------------------------------------------------- \\
+                telemetry.addLine(String.join(": ", "Right-Side Up",
+                        Boolean.toString(abs(detection.ftcPose.roll) < 50.0)));
+//             \\ -------------------------------------------------------------------------------- //
                 telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)",
                         detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
                 telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)",

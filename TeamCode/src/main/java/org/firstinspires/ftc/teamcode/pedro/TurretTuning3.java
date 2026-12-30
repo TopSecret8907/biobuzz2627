@@ -10,8 +10,8 @@ public class TurretTuning3 extends OpMode {
     private final TurretTuning2 turret = new TurretTuning2();
     private BioBuzzHiveVision hive = null;
 
-    double[] stepSizes = {10, 1, 0.1, 0.01, 0.001, 0.0001};
-    int stepIndex = 4;
+    double[] stepSizes = {0.1, 0.01, 0.001, 0.0001, 0.00001};
+    int stepIndex = 3;
     @Override
     public void init() {
         turret.init(hardwareMap);

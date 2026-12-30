@@ -13,8 +13,8 @@ import java.util.Objects;
 public class TurretTuning2 {
     private DcMotorEx turret;
 
-    private double kP = 0.0001;
-    private double kD = 0.0000;
+    private double kP = -0.01600;
+    private double kD = 0.00030;
     private double goalX = 0;
     private double lastError = 0;
     private double angleTolerance = 0.2;
@@ -71,7 +71,7 @@ public class TurretTuning2 {
             power = Range.clip(pTerm + dTerm,-MAX_POWER, MAX_POWER);
         }
 
-        turret.setPower(-power);
+        turret.setPower(power);
         lastError = error;
     }
 }

@@ -145,6 +145,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
             pointAtHive(mechanisms, drive, hive);
         }
     }
+//  if (april tag = upside-down) {point at april tag} else {ignore april tag}
+//  if (abs(detection.ftcPose.roll) < 50.0) {point at april tag} else {ignore april tag}
 
     private void pointAtHive(BioBuzzMechanisms mechanisms, MecanumDrive drive, BioBuzzHiveVision hive) {
         while (opModeIsActive() && gamepad1.left_bumper) {
