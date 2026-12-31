@@ -8,8 +8,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
-import java.util.Objects;
-
 public class TurretTuning2 {
     private DcMotorEx turret;
 
