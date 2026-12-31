@@ -21,9 +21,6 @@ import java.util.Objects;
 // Range and Elevation will be used to tell the speed of the flywheel.
 // Bearing will be used to rotate the turret until it's lined up.
 
-// "RED AUDIENCE" & "BLUE SCORING"
-// -7 < Roll < -5
-
 @TeleOp
 public class AprilTagTesting extends LinearOpMode {
     private static final boolean USE_WEBCAM = true;
