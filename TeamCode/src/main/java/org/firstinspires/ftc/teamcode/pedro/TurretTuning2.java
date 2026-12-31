@@ -26,6 +26,7 @@ public class TurretTuning2 {
     public void init(HardwareMap hwMap) {
         turret = hwMap.get(DcMotorEx.class, "turret");
         turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     public void setkP(double newkP) {
