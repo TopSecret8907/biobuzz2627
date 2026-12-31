@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp
@@ -53,7 +52,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
         flywheelTimer.reset();
         mechanisms.initialize();
         follower = BiobuzzConstants.create(hardwareMap);
-        follower.setPose(Pose.zero());
+        follower.setPose(new Pose(0, 0, 0));
 
         waitForStart();
 
@@ -142,35 +141,53 @@ public class BioBuzzTeleOp extends LinearOpMode {
         }
 
         if (gamepad1.leftBumperWasPressed()) {
-            pointAtHive(mechanisms, drive, hive);
+            pointAtHive(hive);
+//            pointAtHive(mechanisms, drive, hive);
+
         }
     }
 //  if (april tag = upside-down) {point at april tag} else {ignore april tag}
 //  if (abs(detection.ftcPose.roll) < 50.0) {point at april tag} else {ignore april tag}
-
-    private void pointAtHive(BioBuzzMechanisms mechanisms, MecanumDrive drive, BioBuzzHiveVision hive) {
+    private void pointAtHive(BioBuzzHiveVision hive) {
         while (opModeIsActive() && gamepad1.left_bumper) {
             hive.update();
             if (hive.hasDetection()) {
-                if (hive.getBearingDegrees() < 0) {
-//                    drive.drive(0, 0, 0.3, false);
-                    //mechanisms.startRotatingTurret(0.3);
-                    while (opModeIsActive() && hive.hasDetection()
-                            && hive.getBearingDegrees() < -BEARING_ERROR) {
-                        hive.update();
-                    }
-//                    drive.drive(0, 0, 0, false);
-                    //mechanisms.stopRotatingTurret();
-                } else if (hive.getBearingDegrees() != 0) {
-//                    drive.drive(0, 0, -0.3, false);
-                    //mechanisms.startRotatingTurret(-0.3);
-                    while (opModeIsActive() && hive.hasDetection()
-                            && hive.getBearingDegrees() > BEARING_ERROR) {
-                        hive.update();
-                    }
+                if (hive.getBearingDegrees() != 0) {
+                    move(new Pose(0.0, 0.0, 0.0),
+                            new Pose(0.0, 0.0, hive.getBearingDegrees()), 10.0);
                 }
             }
         }
+    }
+//    private void pointAtHive(BioBuzzMechanisms mechanisms, MecanumDrive drive, BioBuzzHiveVision hive) {
+//        while (opModeIsActive() && gamepad1.left_bumper) {
+//            hive.update();
+//            if (hive.hasDetection()) {
+//                if (hive.getBearingDegrees() < 0) {
+////                    drive.drive(0, 0, 0.3, false);
+//                    //mechanisms.startRotatingTurret(0.3);
+//                    while (opModeIsActive() && hive.hasDetection()
+//                            && hive.getBearingDegrees() < -BEARING_ERROR) {
+//                        hive.update();
+//                    }
+////                    drive.drive(0, 0, 0, false);
+//                    //mechanisms.stopRotatingTurret();
+//                } else if (hive.getBearingDegrees() != 0) {
+////                    drive.drive(0, 0, -0.3, false);
+//                    //mechanisms.startRotatingTurret(-0.3);
+//                    while (opModeIsActive() && hive.hasDetection()
+//                            && hive.getBearingDegrees() > BEARING_ERROR) {
+//                        hive.update();
+//                    }
+//                }
+//            }
+//        }
+//    }
+
+    private void move(Pose startPose, Pose endPose, double speed) {
+        follower.setPose(startPose);
+        follower.follow(Paths.line(startPose, endPose).with(BiobuzzConstants
+                .foresightConfig.maxVelocityConstraint.at(speed)));
     }
 
 //    private void countPollen(List<Boolean> pollenList) {
